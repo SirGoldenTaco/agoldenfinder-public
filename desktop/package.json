@@ -1,0 +1,67 @@
+{
+  "name": "agoldenfinder",
+  "productName": "aGoldenFinder",
+  "version": "1.0.0",
+  "description": "aGoldenFinder: finds the biggest, highest-resolution copy of a picture",
+  "author": "SirGoldenTaco",
+  "license": "UNLICENSED",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable --x64 --publish never",
+    "dist:linux": "electron-builder --linux AppImage --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.1"
+  },
+  "build": {
+    "appId": "ca.sirgoldentaco.agoldenfinder.public",
+    "productName": "aGoldenFinder",
+    "files": [
+      "single.js",
+      "main.js",
+      "preload.js",
+      "tray.js",
+      "savedir.js",
+      "clip.js",
+      "icon.png",
+      "update-config.json",
+      "web/**/*"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "portable": {
+      "artifactName": "aGoldenFinder.exe",
+      "unpackDirName": "aGoldenFinder"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.png",
+      "category": "Graphics",
+      "artifactName": "aGoldenFinder.AppImage",
+      "syncDesktopName": true
+    },
+    "publish": null
+  },
+  "desktopName": "aGoldenFinder.desktop"
+}
