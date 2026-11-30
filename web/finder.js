@@ -542,7 +542,7 @@ $("oHist").onchange = async () => {
 };
 $("bFolder").onclick = () => NATIVE.folder();
 $("folderRow").hidden = !DESK;
-$("saveHint").textContent = DESK ? (/Linux/.test(navigator.userAgent) ? "Into Downloads/aGoldenFinder." : "Into Downloads\\aGoldenFinder.") : "Into Download/aGoldenFinder.";
+$("saveHint").textContent = DESK ? (/Linux/.test(navigator.userAgent) ? "Into Documents/aGoldenFinder (or the folder in Settings → Window)." : "Into Documents\\aGoldenFinder (or the folder in Settings → Window).") : "Into Download/aGoldenFinder.";
 for (const [id, k] of [["oPages", "pages"], ["oLoose", "loose"], ["oSmall", "small"], ["oAuto", "auto"], ["oSave", "save"]]) { $(id).checked = !!OPT[k]; $(id).onchange = () => { OPT[k] = $(id).checked; saveOpt(); }; }
 (function () {
   const box = $("engSet");

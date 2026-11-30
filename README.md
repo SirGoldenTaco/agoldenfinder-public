@@ -13,12 +13,16 @@ Free and open source. The downloads are built from the code in this repository b
 
 <sub>The screenshots are the app's own interface made from this code (the small *Web* label next to its name is the preview mode they were taken in). There's no screenshot of search results on purpose: they'd show other people's pictures.</sub>
 
+## First start
+
+The first time you open it (and once after an update), a short **Start setup** goes through every setting, one screen at a time. Nothing changes unless you change it; **Skip the start setup** leaves everything as it is, and Settings → Start setup → **Run the start setup again** shows it again. **Ask before quitting** (Settings, off) makes the X and Quit ask first.
+
 ## What it does
 
 - **Give it a picture:** a repost, a screenshot, a crop or an edited copy (choose a file, paste, drop it, or paste a link). It looks for the **biggest, sharpest copy** on the web and lists what matches, biggest first, with how many more pixels each has than yours.
 - **Search engines you choose:** Yandex, Google Lens, Bing, TinEye, SauceNAO and IQDB. **None is on at first**: pick them in *Settings → Where to look*.
 - **How to look (optional, off):** look inside the pages that show it, include cropped and edited matches, show smaller copies too, start searching as soon as a picture is dropped; *How far to look*: Quick, Normal or Deep.
-- **Then:** **Save** a copy (to `Downloads\aGoldenFinder` on Windows, `~/Downloads/aGoldenFinder` on Linux), copy it, copy its link or open the page it came from. *Save the best one by itself when the search ends* is optional (off).
+- **Then:** **Save** a copy (to `Documents\aGoldenFinder` on Windows, `~/Documents/aGoldenFinder` on Linux), copy it, copy its link or open the page it came from. *Save the best one by itself when the search ends* is optional (off).
 - **Honest answers:** if an engine refuses the search, asks for a robot check or can't be reached, the app says so (for example *"TinEye refused the search (error 405)"*), never "nothing found".
 - **History (optional, off):** *Keep a history of my searches*: the last 25 pictures you looked up, with the biggest copy found, on this device only. Off: nothing is kept after a search. Turning it off asks whether to delete what's already kept.
 - **Updates:** *Check for updates* (the button at the top). *Check for updates when the app opens* and *Install right away when I press Check for updates* (Settings → Updates) are optional (off).
@@ -46,7 +50,7 @@ No Android version yet. Or install it from [aGoldenHub](https://github.com/SirGo
 | | |
 |---|---|
 | **Reads** | The picture you give it. Nothing else of yours. |
-| **Writes** | `%APPDATA%\aGoldenFinder` (settings; your history only if you turn it on) and the copies you save in `Downloads\aGoldenFinder` (or the folder you choose). While an update you chose installs: the new `.exe` next to the old one, swapped in place. |
+| **Writes** | `%APPDATA%\aGoldenFinder` (settings; your history only if you turn it on) and the copies you save in `Documents\aGoldenFinder` (or the folder you choose). While an update you chose installs: the new `.exe` next to the old one, swapped in place. |
 | **Changes to Windows** | Only if you turn on *Start with Windows*: one entry in your user's startup list (Task Manager → Startup apps), removed when you turn it off. |
 | **Administrator rights** | Never asked for. |
 
@@ -54,7 +58,7 @@ No Android version yet. Or install it from [aGoldenHub](https://github.com/SirGo
 | | |
 |---|---|
 | **Reads** | The picture you give it. Nothing else of yours. |
-| **Writes** | `~/.config/aGoldenFinder` (settings; your history only if you turn it on) and the copies you save in `~/Downloads/aGoldenFinder` (or the folder you choose). While an update you chose installs: the new `.AppImage` is downloaded next to the one you run and renamed over it. |
+| **Writes** | `~/.config/aGoldenFinder` (settings; your history only if you turn it on) and the copies you save in `~/Documents/aGoldenFinder` (or the folder you choose). While an update you chose installs: the new `.AppImage` is downloaded next to the one you run and renamed over it. |
 | **Changes to your system** | Only if you turn on *Start when I sign in*: one file in `~/.config/autostart`, removed when you turn it off. |
 | **Administrator rights** | Never asked for. |
 
@@ -94,9 +98,13 @@ That's the complete list of addresses in the code. There's no account, no ads, n
 
 ## Removing it
 
-**Windows:** Close it (also from the tray) and delete `aGoldenFinder.exe`, then `%APPDATA%\aGoldenFinder` and, if you want, the copies in `Downloads\aGoldenFinder`. If you turned on *Start with Windows*, turn it off first.
+**From the app:** Settings → **Danger zone** (dark red, folded until you open it). Press a button 3 times, then the app asks once more and shows what will be deleted; nothing happens unless you say Yes. **Reset the app** deletes its settings and opens it again; **Uninstall** removes the app's own file (or, in an unzipped copy, only the files on its own list that are still exactly as built: same name, size and SHA-256), its Start menu shortcuts and starting with Windows; **Uninstall and delete its settings** does both. Folders go only if nothing else is left in them. One plain, visible command window does what only works once the app has closed. Files you saved with it always stay.
 
-**Linux:** Close it (also from the tray) and delete `aGoldenFinder.AppImage`, then `~/.config/aGoldenFinder` and, if you want, the copies in `~/Downloads/aGoldenFinder`. If you turned on *Start when I sign in*, turn it off first (or delete its file in `~/.config/autostart`).
+**By hand:**
+
+**Windows:** Close it (also from the tray) and delete `aGoldenFinder.exe`, then `%APPDATA%\aGoldenFinder` and, if you want, the copies in `Documents\aGoldenFinder`. If you turned on *Start with Windows*, turn it off first.
+
+**Linux:** Close it (also from the tray) and delete `aGoldenFinder.AppImage`, then `~/.config/aGoldenFinder` and, if you want, the copies in `~/Documents/aGoldenFinder`. If you turned on *Start when I sign in*, turn it off first (or delete its file in `~/.config/autostart`).
 
 ## Notes
 
