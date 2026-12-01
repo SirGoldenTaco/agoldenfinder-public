@@ -4,11 +4,11 @@ Give it a picture (a repost, a screenshot, a crop, an edited copy) and it finds 
 
 Free and open source. The downloads are built from the code in this repository by GitHub, and you can check that yourself (see [Checking it yourself](#checking-it-yourself)).
 
-## Thanks to
+## Special thanks
 
-- **B.K** ([@blankedblaze-a11y](https://github.com/blankedblaze-a11y)): testing and ideas.
-- **ryuuko-kryoto** ([@ryuuko-kryoto](https://github.com/ryuuko-kryoto)): testing and ideas.
-- **licorecoil** ([@licorecoil](https://github.com/licorecoil)): testing and ideas.
+- **Leyley** ([@blankedblaze-a11y](https://github.com/blankedblaze-a11y)): human brain, testing & ideas
+- **ryuuko-kryoto** ([@ryuuko-kryoto](https://github.com/ryuuko-kryoto)): human brain, testing & ideas
+- **licorecoil** ([@licorecoil](https://github.com/licorecoil)): human brain, testing & ideas
 
 ## Preview
 
