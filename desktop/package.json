@@ -20,6 +20,7 @@
     "appId": "ca.sirgoldentaco.agoldenfinder.public",
     "productName": "aGoldenFinder",
     "files": [
+      "self.js",
       "single.js",
       "main.js",
       "preload.js",
