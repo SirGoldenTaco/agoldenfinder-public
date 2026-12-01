@@ -388,7 +388,7 @@ async function saveResult(r, quiet) {
     }
   }
   if (!res || !res.ok) { toast("Couldn't save it: " + ((res && res.error) || "the site refused the download") + ". Use Open and save it from there.", true, 7000); return; }
-  r.saved = res; toast("Saved" + (res.name ? ": " + res.name : res.path ? ": " + res.path.split(/[\\/]/).pop() : "") + (DESK ? (res.path ? " (" + res.path.split(/[\\/]/).slice(-2, -1)[0] + ")" : "") : PHONE ? " (Download/aGoldenFinder)" : ""), false, 5000);
+  r.saved = res; toast("Saved" + (res.name ? ": " + res.name : res.path ? ": " + res.path.split(/[\\/]/).pop() : "") + (DESK ? (res.path ? " (" + res.path.replace(/[\\/][^\\/]*$/, "") + ")" : "") : PHONE ? " (Download/aGoldenFinder)" : ""), false, 5000);
   drawResults();
 }
 
@@ -542,7 +542,9 @@ $("oHist").onchange = async () => {
 };
 $("bFolder").onclick = () => NATIVE.folder();
 $("folderRow").hidden = !DESK;
-$("saveHint").textContent = DESK ? (/Linux/.test(navigator.userAgent) ? "Into Documents/aGoldenFinder (or the folder in Settings → Window)." : "Into Documents\\aGoldenFinder (or the folder in Settings → Window).") : "Into Download/aGoldenFinder.";
+$("saveHint").textContent = DESK ? "Into the folder in Settings → Where files are saved." : "Into Download/aGoldenFinder.";
+// the real folder (Settings → Where files are saved), once the app says it
+if (DESK && window.trayOpt) window.trayOpt({ __x: "folder", v: "get" }).then((r) => { if (r && r.dir) $("saveHint").textContent = "Into " + r.dir + " (or another folder: Settings → Where files are saved)."; }, () => {});
 for (const [id, k] of [["oPages", "pages"], ["oLoose", "loose"], ["oSmall", "small"], ["oAuto", "auto"], ["oSave", "save"]]) { $(id).checked = !!OPT[k]; $(id).onchange = () => { OPT[k] = $(id).checked; saveOpt(); }; }
 (function () {
   const box = $("engSet");

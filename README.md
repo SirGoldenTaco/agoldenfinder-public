@@ -28,7 +28,7 @@ The first time you open it (and once after an update), a short **Start setup** g
 - **Give it a picture:** a repost, a screenshot, a crop or an edited copy (choose a file, paste, drop it, or paste a link). It looks for the **biggest, sharpest copy** on the web and lists what matches, biggest first, with how many more pixels each has than yours.
 - **Search engines you choose:** Yandex, Google Lens, Bing, TinEye, SauceNAO and IQDB. **None is on at first**: pick them in *Settings → Where to look*.
 - **How to look (optional, off):** look inside the pages that show it, include cropped and edited matches, show smaller copies too, start searching as soon as a picture is dropped; *How far to look*: Quick, Normal or Deep.
-- **Then:** **Save** a copy (to `Documents\aGoldenFinder` on Windows, `~/Documents/aGoldenFinder` on Linux), copy it, copy its link or open the page it came from. *Save the best one by itself when the search ends* is optional (off).
+- **Then:** **Save** a copy (to `C:\Users\<you>\aGolden\aGoldenFinder\Files` on Windows, `~/aGolden/aGoldenFinder/Files` on Linux), copy it, copy its link or open the page it came from. *Save the best one by itself when the search ends* is optional (off).
 - **Honest answers:** if an engine refuses the search, asks for a robot check or can't be reached, the app says so (for example *"TinEye refused the search (error 405)"*), never "nothing found".
 - **History (optional, off):** *Keep a history of my searches*: the last 25 pictures you looked up, with the biggest copy found, on this device only. Off: nothing is kept after a search. Turning it off asks whether to delete what's already kept.
 - **Updates:** *Check for updates* (the button at the top). *Check for updates when the app opens* and *Install right away when I press Check for updates* (Settings → Updates) are optional (off).
@@ -50,13 +50,17 @@ The first time you open it (and once after an update), a short **Start setup** g
 
 No Android version yet. Or install it from [aGoldenHub](https://github.com/SirGoldenTaco/agoldenhub-public) once it lists it.
 
+## Where your files go
+
+Your pictures go in your own Windows account's folder, `C:\Users\<you>\aGolden\aGoldenFinder\Files` (Linux: `~/aGolden/aGoldenFinder/Files`), made when the first one is saved. Only your account can open it, so each account on a shared PC has its own. A folder an earlier version used that still holds files keeps being used (nothing moves by itself). **Settings → Change…** picks another folder; **Use the default** goes back. When you change it, the app asks whether to move what's already saved: nothing moves from a folder you picked (only from its own Files folder); anything else in that folder stays, and if there's nothing of its own, nothing is asked. Settings → **This app's folder** → **Open** shows where the app itself is.
+
 ## What it touches on your PC
 
 ### Windows
 | | |
 |---|---|
 | **Reads** | The picture you give it. Nothing else of yours. |
-| **Writes** | `%APPDATA%\aGoldenFinder` (settings; your history only if you turn it on) and the copies you save in `Documents\aGoldenFinder` (or the folder you choose). While an update you chose installs: the new `.exe` next to the old one, swapped in place. |
+| **Writes** | `%APPDATA%\aGoldenFinder` (settings; your history only if you turn it on) and the copies you save in `C:\Users\<you>\aGolden\aGoldenFinder\Files` (or the folder you choose). While an update you chose installs: the new `.exe` next to the old one, swapped in place. |
 | **Changes to Windows** | Only if you turn on *Start with Windows*: one entry in your user's startup list (Task Manager → Startup apps), removed when you turn it off. |
 | **Administrator rights** | Never asked for. |
 
@@ -64,7 +68,7 @@ No Android version yet. Or install it from [aGoldenHub](https://github.com/SirGo
 | | |
 |---|---|
 | **Reads** | The picture you give it. Nothing else of yours. |
-| **Writes** | `~/.config/aGoldenFinder` (settings; your history only if you turn it on) and the copies you save in `~/Documents/aGoldenFinder` (or the folder you choose). While an update you chose installs: the new `.AppImage` is downloaded next to the one you run and renamed over it. |
+| **Writes** | `~/.config/aGoldenFinder` (settings; your history only if you turn it on) and the copies you save in `~/aGolden/aGoldenFinder/Files` (or the folder you choose). While an update you chose installs: the new `.AppImage` is downloaded next to the one you run and renamed over it. |
 | **Changes to your system** | Only if you turn on *Start when I sign in*: one file in `~/.config/autostart`, removed when you turn it off. |
 | **Administrator rights** | Never asked for. |
 
@@ -110,9 +114,9 @@ That's the complete list of addresses in the code. There's no account, no ads, n
 
 **By hand:**
 
-**Windows:** Close it (also from the tray) and delete `aGoldenFinder.exe`, then `%APPDATA%\aGoldenFinder` and, if you want, the copies in `Documents\aGoldenFinder`. If you turned on *Start with Windows*, turn it off first.
+**Windows:** Close it (also from the tray) and delete `aGoldenFinder.exe`, then `%APPDATA%\aGoldenFinder` and, if you want, the copies in `C:\Users\<you>\aGolden\aGoldenFinder\Files`. If you turned on *Start with Windows*, turn it off first.
 
-**Linux:** Close it (also from the tray) and delete `aGoldenFinder.AppImage`, then `~/.config/aGoldenFinder` and, if you want, the copies in `~/Documents/aGoldenFinder`. If you turned on *Start when I sign in*, turn it off first (or delete its file in `~/.config/autostart`).
+**Linux:** Close it (also from the tray) and delete `aGoldenFinder.AppImage`, then `~/.config/aGoldenFinder` and, if you want, the copies in `~/aGolden/aGoldenFinder/Files`. If you turned on *Start when I sign in*, turn it off first (or delete its file in `~/.config/autostart`).
 
 ## Notes
 
