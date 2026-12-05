@@ -59,6 +59,11 @@
   .r .sz{font-weight:700;font-size:15px}.r .sz small{font-weight:400;color:var(--dim);font-size:12.5px;margin-left:6px}
   .r .ho{font-size:12.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tags{display:flex;gap:4px;flex-wrap:wrap}
+  #resFilt{display:flex;flex-wrap:wrap;gap:8px 18px;margin:0 0 12px}
+  #resFilt .fg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}#resFilt .fl{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  #resFilt .chips button{padding:4px 10px;font-size:13px}
+  .acts2{display:flex;gap:4px 14px;flex-wrap:wrap;margin:2px 0 8px}.acts2 button.link{font-size:12.5px;padding:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .eng.add{border-style:dashed;background:transparent}
   .tag{font-size:11px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:var(--card2);color:var(--dim);border:1px solid var(--line)}
   .tag.g{color:var(--gold);border-color:rgba(227,179,65,.5)}.tag.ok{color:var(--good);border-color:rgba(86,211,100,.4)}.tag.w{color:var(--bad);border-color:rgba(255,123,114,.4)}
   .r .acts{display:flex;gap:6px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
@@ -191,7 +196,7 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
 </head>
 <body>
 <div id="upd"></div>
-<h1><span>a<b>Golden</b>Finder</span><span class="who" id="who"></span></h1>
+<h1><span>a<b>Golden</b>Finder</span></h1>
 
 <div class="tabs" id="tabs">
   <button type="button" data-tab="find" class="on">Find</button>
@@ -228,7 +233,8 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
   </div>
 
   <div class="card" id="best" hidden style="margin-top:10px"></div>
-  <h2 id="resHead" hidden><span id="resTitle">Copies found</span><span class="grow"></span><button type="button" class="link" id="bSort"></button></h2>
+  <h2 id="resHead" hidden><span id="resTitle">Copies found</span></h2>
+  <div id="resFilt" hidden></div>
   <div class="res" id="res"></div>
   <div class="empty" id="resMsg" hidden></div>
 </section>
@@ -249,6 +255,12 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
     <div class="sw"><div class="t">Show smaller copies too<small>Off: only copies at least as large as yours.</small></div><label class="tg"><input type="checkbox" id="oSmall"><i></i></label></div>
     <div class="sw"><div class="t">Start searching right away<small>As soon as a picture is dropped, pasted or shared. Off: press Find the biggest.</small></div><label class="tg"><input type="checkbox" id="oAuto"><i></i></label></div>
     <div class="sw"><div class="t">How far to look<small id="depthHint"></small></div><div class="chips" id="depth"></div></div>
+    <div class="sec">Search deeper</div>
+    <div class="sw"><div class="t">Also search a mirrored copy<small>Each search engine is asked a second time with your picture flipped left to right: finds the original when yours was mirrored. One more search per engine, so it takes longer and robot checks come sooner.</small></div><label class="tg"><input type="checkbox" id="oMirror"><i></i></label></div>
+    <div class="sw"><div class="t">Also search its middle part<small>Each search engine is also asked with the middle 70 % of your picture: helps when yours has a border, a frame or text around it. One more search per engine.</small></div><label class="tg"><input type="checkbox" id="oCrop"><i></i></label></div>
+    <div class="sec">Hidden sites</div>
+    <div class="kv" id="hideNone">No site is hidden. "Hide" under a copy hides every copy from that site, now and in later searches.</div>
+    <div class="chips" id="hideList"></div>
     <div class="sec">Saving</div>
     <div class="sw"><div class="t">Save the best one by itself when the search ends<small id="saveHint">Into Documents/aGoldenFinder.</small></div><label class="tg"><input type="checkbox" id="oSave"><i></i></label></div>
     <div class="row" id="folderRow" hidden style="margin-top:8px"><button type="button" class="ghost small" id="bFolder">Open the folder</button></div>
@@ -631,7 +643,6 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
       for (var i = 0; i < box.children.length; i++) {
         var c = box.children[i];
         if (c.id === "ag-setup-card" || c.hasAttribute("data-ag-nosetup") || c.tagName === "SCRIPT" || c.tagName === "STYLE" || !shown(c)) continue;
-        if (c.id === "signin" || /(^|\s)signin(\s|$)/.test(c.className || "")) continue;
         var isCard = /(^|\s)card(\s|$)/.test(c.className || "") || c.tagName === "SECTION" || c.tagName === "FIELDSET";
         if (!isHead(c) && /^(DIV|SECTION)$/.test(c.tagName) && c.querySelector(":scope > .card")) { flush(); walk(c); continue; }      // a box that holds cards (the Updates card inside another one: its own screen)
         if (isCard) {
@@ -893,7 +904,7 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
     AGB.order(root);      // above the Danger zone and Updates
   }
   /* apps that only draw Settings when it's opened: its tab is opened for the setup, and the screen the app was on comes
-     back after (an app that needs signing in first: the setup waits until Settings is there) */
+     back after */
   var cameFrom = null, triedNav = false;
   function settingsNav() {
     var all = document.querySelectorAll("[data-tab],[data-view],[data-page],nav button,nav a,#tabs>*,#nav>*,.tabs>*,[role=tab]");
@@ -1177,7 +1188,7 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
       var N = g("NATIVE"), U = g("updUI");
       if (!N.kind) return FR ? "Les mises à jour passent par l'app Windows ou Android." : "Updates come through the Windows or Android app.";
       var r = (await N.checkUpdate()) || { ok: false };
-      if (!r.ok) return T.fail + (r.error === "no-token" ? "update checks aren't set up in this build." : "couldn't reach GitHub.");
+      if (!r.ok) return T.fail + "couldn't reach GitHub.";
       U.latest = r.latest; U.info = r.info || null; U.current = r.current; U.availNow = true;
       await g("installUpdate")(); return U.txt ? U.txt.textContent : "";
     }
@@ -1506,18 +1517,56 @@ html[data-agtheme=light] ::-webkit-scrollbar-thumb{background:#c3c8cf}
 <style id="ag-wide">
 html body{max-width:none!important}
 body>main,body>.wrap,body>.app,body>#app,body>.page,body>.container,main>.wrap{max-width:none!important}
-@media (min-width:1100px){
-  .ag-secroot:not([data-ag-nosecpanel]){column-count:2;column-gap:18px}
-  .ag-secroot:not([data-ag-nosecpanel])>*{break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
-  .ag-secroot:not([data-ag-nosecpanel])>.ag-sectitle{column-span:all}
-  /* a plain wrapper around several cards (an app's own grouping) is not one block: its cards go to different columns */
-  .ag-secroot:not([data-ag-nosecpanel])>*:has(.ag-sech):not(:has(>.ag-sech)){break-inside:auto;-webkit-column-break-inside:auto;page-break-inside:auto}
-  .ag-secroot:not([data-ag-nosecpanel]) *:has(>.ag-sech){break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid}
-}
-@media (min-width:1900px){.ag-secroot:not([data-ag-nosecpanel]){column-count:3}}
-html.ag-sec-off .ag-secroot,html:has(#ag-setup-o) .ag-secroot{column-count:1!important}
 #ag-setup-o .ag-sectitle,#ag-setup-o .ag-sectools{display:none!important}
 </style>
+<style id="ag-style">
+/* :where() keeps these weaker than any rule an app wrote for its own boxes */
+:where(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=date],input[type=time],input[type=datetime-local],textarea,select){
+  background:var(--well,var(--card2,#12141a));color:var(--text,inherit);border:1px solid var(--line,#2c3038);border-radius:10px;padding:10px 12px;font:inherit;outline:none;min-width:0;box-sizing:border-box}
+:where(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=tel],input[type=url],input[type=password],input[type=number],input[type=date],input[type=time],input[type=datetime-local],textarea,select):focus{border-color:var(--gold,#e3b341)}
+:where(input,textarea)::placeholder{color:var(--dim,var(--muted,#8b93a1));opacity:.8}
+input::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}
+/* One layout for every page, done by the browser alone (no script places anything): where a page stacks two or more
+   cards, they go in columns, as many as fit (each at least 520 px wide), and in each column the cards sit right under
+   each other, with no row to line up with the column beside it. Nothing folds, so the columns stay as they are.
+   What isn't a card (a title, a search row, a row of tiles) and a card with a video keeps the whole width. A short "nothing here" note (.empty) flows with the cards.
+   :where() gives these rules no weight, so a page's own rule always wins. A page opts out with data-ag-nocols on the
+   element that holds its cards. */
+:where(:not(.card,.ag-seccard,[data-ag-nocols]):has(> :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard))){columns:4 520px;column-gap:12px}
+/* never more columns than cards: two cards share the window in halves, three in thirds (no empty column beside them) */
+:where(:not(.card,.ag-seccard,[data-ag-nocols]):has(> :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard))):not(:has(> :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard))){columns:2 520px}
+:where(:not(.card,.ag-seccard,[data-ag-nocols]):has(> :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard))):has(> :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard)):not(:has(> :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard))){columns:3 520px}
+:where(:not(.card,.ag-seccard,[data-ag-nocols]):has(> :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard))) > :is(.card,.ag-seccard,#ag-danger){margin:0 0 12px!important;break-inside:avoid;-webkit-column-break-inside:avoid}
+:where(:not(.card,.ag-seccard,[data-ag-nocols]):has(> :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard))) > :where(:not(.card,.ag-seccard,#ag-danger,.empty)),
+:where(:not(.card,.ag-seccard,[data-ag-nocols]):has(> :is(.card,.ag-seccard) ~ :is(.card,.ag-seccard))) > :where(.card,.ag-seccard):has(video,iframe,[data-ag-size=all]){column-span:all;-webkit-column-span:all}
+/* Nothing folds: a group of settings and a card with a title are always open, without an arrow and without Expand all /
+   Collapse all. Two things stay folded on purpose: the Danger zone and the Language list. (Rows that open for their
+   detail, and piles of dismissed or archived things, are not groups and keep working as they do.) */
+.ag-secroot .ag-sech{cursor:default!important}
+.ag-secroot .ag-sech::after{display:none!important}
+.ag-secroot>.ag-sectools>button{display:none!important}
+details.card>summary{cursor:default;list-style:none}
+details.card>summary::-webkit-details-marker{display:none}
+details.card>summary::marker{content:""}
+</style>
+<script id="ag-nofold">
+/* Nothing folds (see the style above): the groups of Settings and the cards with a title are opened and stay open. */
+(function () {
+  function open() {
+    var f = document.querySelectorAll(".ag-sec-folded"), i; for (i = 0; i < f.length; i++) f[i].classList.remove("ag-sec-folded");
+    var d = document.querySelectorAll("details.card:not([open])"); for (i = 0; i < d.length; i++) d[i].open = true;
+  }
+  function stop(e) { var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+    if (t.closest("a,button,input,select,textarea,label")) return;
+    var h = t.closest(".ag-secroot .ag-sech"), s = t.closest("details.card>summary");
+    if (h && !h.closest("#ag-danger")) { e.stopPropagation(); if (e.type === "keydown") e.preventDefault(); }
+    else if (s) { e.preventDefault(); } }
+  document.addEventListener("click", stop, true); document.addEventListener("keydown", stop, true);
+  function go() { open(); setInterval(open, 400); }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go); else go();
+})();
+</script>
 <!-- aGolden hub bar: a slim bar at the bottom of the app that goes through the other aGolden apps (icon, name, one line)
      with a "Get aGoldenHub" button that opens aGoldenHub's page, and the same in a card in Settings (with the switch that
      shows or hides the bar). Not in aGoldenHub itself. data-agbar="settings" on this script: only the Settings card. -->

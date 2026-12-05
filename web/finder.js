@@ -35,9 +35,19 @@ const ENGINES = [
   { id: "iqdb", name: "IQDB", hint: "Anime and art boards.", art: true,
     byUrl: (u) => "https://iqdb.org/?url=" + enc(u),
     post: () => ({ action: "https://iqdb.org/", fileField: "file" }) },
+  // added 2026-12-04 (off until switched on in Settings): two engines with their own index.
+  // ascii2d was tried and taken out the same day: its "are you a person" check keeps coming back inside the app, so it could never answer.
+  { id: "baidu", name: "Baidu", hint: "A different index (Chinese sites, wallpapers, reposts the others never list). New: may ask for a robot check more often.",
+    byUrl: (u) => "https://graph.baidu.com/details?isfromtusoupc=1&tn=pc&carousel=0&image=" + enc(u),
+    post: () => ({ action: "https://graph.baidu.com/upload", fileField: "image", fields: { tn: "pc", from: "pc", image_source: "PC_UPLOAD_FILE" } }) },
+  { id: "sogou", name: "Sogou", hint: "Another different index, good at wallpaper and picture sites. New.",
+    byUrl: (u) => "https://pic.sogou.com/ris?query=" + enc(u) + "&flag=1&drag=0",
+    post: () => ({ action: "https://pic.sogou.com/pic/upload_pic.jsp", fileField: "pic_path" }) },
 ];
-const OPT = Object.assign({ pages: false, loose: false, small: false, auto: false, save: false, depth: "normal", sort: "size", ai: false, hist: false }, store.get("opt", {}));
-OPT.eng = Object.assign({ yandex: false, google: false, bing: false, tineye: false, saucenao: false, iqdb: false }, OPT.eng || {});
+const OPT = Object.assign({ pages: false, loose: false, small: false, auto: false, save: false, depth: "normal", sort: "size", ai: false, hist: false, mirror: false, crop: false, hide: [] }, store.get("opt", {}));
+OPT.eng = Object.assign({ yandex: false, google: false, bing: false, tineye: false, saucenao: false, iqdb: false, baidu: false, sogou: false }, OPT.eng || {});
+delete OPT.eng.ascii2d;
+if (!Array.isArray(OPT.hide)) OPT.hide = [];
 const saveOpt = () => store.set("opt", OPT);
 const DEPTH = { quick: { imgs: 70, pages: 8, per: 8, label: "Quick" }, normal: { imgs: 240, pages: 30, per: 12, label: "Normal" }, deep: { imgs: 700, pages: 90, per: 20, label: "Deep" } };
 
@@ -230,11 +240,14 @@ async function setInput(blob, info) {
   if (w < 24 || h < 24) throw new Error("That picture is too small to look up.");
   const m = mini(im); m.hash = hashOf(m); m.flip = hashOf(m, 0, 0, m.w, m.h, true);
   const send = shrink(im, 1400).toDataURL("image/jpeg", 0.9);
+  let b64m = "", b64c = "";       // for "Search deeper": a mirrored copy, and the middle 70 %
+  try { const c0 = shrink(im, 1400), cm = document.createElement("canvas"); cm.width = c0.width; cm.height = c0.height; const xm = cm.getContext("2d"); xm.translate(cm.width, 0); xm.scale(-1, 1); xm.drawImage(c0, 0, 0); b64m = cm.toDataURL("image/jpeg", 0.9).split(",")[1];
+    const cc = document.createElement("canvas"), cw = Math.round(c0.width * 0.7), ch = Math.round(c0.height * 0.7); cc.width = cw; cc.height = ch; cc.getContext("2d").drawImage(c0, Math.round((c0.width - cw) / 2), Math.round((c0.height - ch) / 2), cw, ch, 0, 0, cw, ch); b64c = cc.toDataURL("image/jpeg", 0.9).split(",")[1]; } catch (e) {}
   stopSearch();
-  IN = { blob, w, h, mini: m, thumb: thumbUrl(im, 420), small: thumbUrl(im, 110), b64: send.split(",")[1], url: info.url || "", page: info.page || "", name: info.name || "", bytes: blob.size, type: blob.type || "" };
+  IN = { blob, w, h, mini: m, thumb: thumbUrl(im, 420), small: thumbUrl(im, 110), b64: send.split(",")[1], b64m, b64c, url: info.url || "", page: info.page || "", name: info.name || "", bytes: blob.size, type: blob.type || "" };
   if (im.close) im.close();
   RUN = null; drawInput(); drawResults();
-  alog("picture: " + w + "x" + h + " " + fmtSize(blob.size) + (IN.url ? " from a link" : ""));
+
   if (OPT.auto) startSearch();
 }
 async function setInputFromLink(text) {
@@ -270,7 +283,7 @@ function startSearch() {
   aiGuess(run);
   if (!run.enginesLeft && !run.imgs.length) { run.on = false; toast("Every search engine is switched off in Settings.", true, 6000); }
   drawInput(); drawResults(); pump(run);
-  alog("search started: " + Object.keys(run.engines).join(", ") + " · " + lim.label);
+
 }
 function queueImage(run, url, pri, from, page) {
   if (run.seen.has(url) || run.seen.size > 6000) return; run.seen.add(url);
@@ -285,7 +298,19 @@ function feed(run, urls, from) {
   }
   return [ni, np];
 }
-async function runEngine(run, e, forcePost) {
+/* "Search deeper" (Settings): the same engines are also handed a mirrored copy of your picture, and its middle part
+   (for when yours has a border or text around it). One more search per engine and per version, so it is off by default. */
+function variantsOf() { const v = []; if (OPT.mirror && IN && IN.b64m) v.push({ name: "mirrored", b64: IN.b64m }); if (OPT.crop && IN && IN.b64c) v.push({ name: "its middle part", b64: IN.b64c }); return v; }
+async function runVariant(run, e, v) {
+  const st = run.engines[e.id], p = e.post(); if (st.base == null) st.base = st.note || ""; st.note = st.base + (st.base ? " · " : "") + "now " + v.name + "…"; drawEngines();
+  const r = await engineSearch(e.id, { post: { action: p.action, fields: p.fields || {}, fileField: p.fileField || "", name: "picture.jpg", mime: "image/jpeg", b64: v.b64 }, wait: 20000 });
+  if (RUN !== run) return;
+  const [ni, np] = r && r.ok && !r.blocked ? feed(run, r.urls || [], e.name + " (" + v.name + ")") : [0, 0];
+  st.base = st.base + (st.base ? " · " : "") + v.name + ": " + (r && r.blocked ? "robot check" : ni + np ? ni + " pictures, " + np + " pages" : "nothing more"); st.note = st.base;
+  if (ni + np && st.state === "bad") st.state = "ok";
+ drawEngines();
+}
+async function runEngine(run, e, forcePost, variant) {
   const st = run.engines[e.id] = { state: "run", note: "" }; run.enginesLeft++; drawEngines();
   try {
     let r, usedUrl = false;
@@ -294,16 +319,17 @@ async function runEngine(run, e, forcePost) {
       const p = e.post(); r = await engineSearch(e.id, { post: { action: p.action, fields: p.fields || {}, fileField: p.fileField || "", name: "picture.jpg", mime: "image/jpeg", b64: IN.b64 }, wait: 20000 });
     }
     if (RUN !== run) return;
-    if (!r || !r.ok) { st.state = "bad"; st.note = r && r.error === "no-page" ? "didn't answer" : r && r.error ? "couldn't be reached (" + String(r.error).slice(0, 60) + ")" : "didn't answer"; alog("engine " + e.id + " failed: " + st.note); }
+    if (!r || !r.ok) { st.state = "bad"; st.note = r && r.error === "no-page" ? "didn't answer" : r && r.error ? "couldn't be reached (" + String(r.error).slice(0, 60) + ")" : "didn't answer"; }
     else {
       const [ni, np] = feed(run, r.urls || [], e.name);
       const refused = r.status >= 400 && !(ni + np);
       st.state = r.blocked ? "ask" : ni + np ? "ok" : "bad";
       st.note = r.blocked ? "asks for a robot check (press Open to answer it)" : refused ? "refused the search (error " + r.status + ")" : ni + np ? (ni + " pictures, " + np + " pages") : "nothing found";
-      alog("engine " + e.id + ": " + (r.urls || []).length + " addresses -> " + ni + " pictures, " + np + " pages" + (r.blocked ? " (blocked: " + String(r.title).slice(0, 60) + ")" : "") + " at " + String(r.href).slice(0, 120));
+
     }
   } catch (x) { st.state = "bad"; st.note = plain(x).slice(0, 80); }
-  finally { if (RUN === run) { run.enginesLeft--; drawEngines(); if (!run.on && !run.stopped && (run.imgs.length || run.pages.length)) { run.on = true; } pump(run); } }
+  finally { if (RUN === run && run.on && !variant && run.engines[e.id] && run.engines[e.id].state !== "ask") { for (const v of variantsOf()) { try { await runVariant(run, e, v); } catch (x) {} if (RUN !== run || !run.on) break; } }
+    if (RUN === run) { run.enginesLeft--; drawEngines(); if (!run.on && !run.stopped && (run.imgs.length || run.pages.length)) { run.on = true; } pump(run); } }
 }
 function pump(run) {
   if (RUN !== run || !run.on) return;
@@ -351,7 +377,7 @@ function finish(run) {
   if (!run.on) return; run.on = false; run.took = Date.now() - run.t0;
   drawInput(); drawResults(); drawStatus();
   const best = bestOf(run);
-  alog("search done: " + run.res.length + " copies, " + run.doneImgs + " pictures checked, " + run.donePages + " pages, " + Math.round(run.took / 1000) + " s" + (best ? " · best " + best.w + "x" + best.h + " " + best.host : ""));
+
   if (!OPT.hist) return;                                    // History is off: nothing is kept
   const h = store.get("hist", []); h.unshift({ at: Date.now(), thumb: IN.small, w: IN.w, h: IN.h, n: run.res.length, best: best ? { url: best.url, w: best.w, h: best.h, host: best.host, page: best.page || "" } : null }); store.set("hist", h.slice(0, 25)); drawHistory();
   if (OPT.save && best && best.w * best.h > IN.w * IN.h * 1.02) saveResult(best, true);
@@ -360,6 +386,7 @@ const KIND_RANK = { same: 0, mirror: 0, wider: 1, edited: 2, part: 3 };
 function sorted(run) {
   const list = run.res.slice();
   if (OPT.sort === "match") list.sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.d - b.d || b.w * b.h - a.w * a.h);
+  else if (OPT.sort === "site") list.sort((a, b) => String(a.host).localeCompare(String(b.host)) || b.w * b.h - a.w * a.h);
   else list.sort((a, b) => (KIND_RANK[a.kind] > 0) - (KIND_RANK[b.kind] > 0) || b.w * b.h - a.w * a.h || b.bytes - a.bytes);
   return list;
 }
@@ -416,6 +443,11 @@ function drawEngines() {
     }
     box.appendChild(d);
   }
+  // the engines that are switched off: one tap runs one of them for this search only (Settings switches them on for good)
+  const off = ENGINES.filter((e) => !RUN.engines[e.id]);
+  if (off.length && NATIVE.kind && IN) { const d = el("div", "eng add"); d.appendChild(el("span", null, "Also try"));
+    for (const e of off) { const b = el("button", "ghost", "+ " + e.name); b.type = "button"; b.title = e.hint; b.onclick = () => { if (!RUN) return; RUN.stopped = false; RUN.on = true; runEngine(RUN, e); drawInput(); }; d.appendChild(b); }
+    box.appendChild(d); }
 }
 function drawStatus() {
   const run = RUN, s = $("status"), bar = $("prog");
@@ -430,6 +462,42 @@ function drawStatus() {
   }
   $("bGo").hidden = run.on; $("bStop").hidden = !run.on;
 }
+/* What the list shows of what was found (the chips above it). Nothing is thrown away: a filter only hides.
+   Kind, size and type last until the app closes; hidden sites are kept (and listed in Settings → Hidden sites). */
+const FILT = { kind: "all", size: "any", type: "any" };
+const F_KIND = [["all", "All"], ["same", "Same picture"], ["wider", "Wider (uncropped)"], ["edited", "Edited copies"]];
+const F_SIZE = [["any", "Any size"], ["bigger", "Bigger than mine"], ["x2", "2× or more"], ["x4", "4× or more"]];
+function passes(r) {
+  if (OPT.hide.indexOf(r.host) >= 0) return false;
+  if (FILT.kind === "same" && KIND_RANK[r.kind] !== 0) return false;
+  if (FILT.kind === "wider" && r.kind !== "wider") return false;
+  if (FILT.kind === "edited" && r.kind !== "edited" && r.kind !== "part") return false;
+  const px = IN ? (r.w * r.h) / (IN.w * IN.h) : 1;
+  if (FILT.size === "bigger" && px <= 1.02) return false;
+  if (FILT.size === "x2" && !(r.w >= IN.w * 1.95 || r.h >= IN.h * 1.95)) return false;
+  if (FILT.size === "x4" && !(r.w >= IN.w * 3.9 || r.h >= IN.h * 3.9)) return false;
+  if (FILT.type !== "any" && String(r.type || "").toLowerCase().replace("jpeg", "jpg") !== FILT.type) return false;
+  return true;
+}
+function drawFilters(all) {
+  const box = $("resFilt"); box.textContent = ""; box.hidden = !all.length; if (!all.length) return;
+  const group = (label, opts, key) => { const g = el("div", "fg"); g.appendChild(el("span", "fl", label)); const c = el("div", "chips");
+    for (const [v, t] of opts) { const b = el("button", FILT[key] === v ? "on" : "", t); b.type = "button"; b.onclick = () => { FILT[key] = v; drawResultsNow(); }; c.appendChild(b); } g.appendChild(c); box.appendChild(g); };
+  group("Show", F_KIND, "kind"); group("Size", F_SIZE, "size");
+  const types = [...new Set(all.map((r) => String(r.type || "").toLowerCase().replace("jpeg", "jpg")).filter(Boolean))].sort();
+  if (types.indexOf(FILT.type) < 0) FILT.type = "any";
+  if (types.length > 1) group("Type", [["any", "Any"]].concat(types.map((t) => [t, t.toUpperCase()])), "type");
+  const g = el("div", "fg"); g.appendChild(el("span", "fl", "Sort")); const c = el("div", "chips");
+  for (const [v, t] of [["size", "Biggest first"], ["match", "Closest match"], ["site", "By site"]]) { const b = el("button", OPT.sort === v ? "on" : "", t); b.type = "button"; b.onclick = () => { OPT.sort = v; saveOpt(); drawResultsNow(); }; c.appendChild(b); }
+  g.appendChild(c); box.appendChild(g);
+  const nHid = all.filter((r) => OPT.hide.indexOf(r.host) >= 0).length;
+  if (nHid || FILT.kind !== "all" || FILT.size !== "any" || FILT.type !== "any") { const g2 = el("div", "fg"), c2 = el("div", "chips");
+    if (FILT.kind !== "all" || FILT.size !== "any" || FILT.type !== "any") { const b = el("button", "", "Clear the filters"); b.type = "button"; b.onclick = () => { FILT.kind = "all"; FILT.size = "any"; FILT.type = "any"; drawResultsNow(); }; c2.appendChild(b); }
+    if (nHid) { const b = el("button", "", nHid + " from hidden sites · show them"); b.type = "button"; b.title = OPT.hide.join(", "); b.onclick = () => { OPT.hide = []; saveOpt(); drawHidden(); drawResultsNow(); }; c2.appendChild(b); }
+    g2.appendChild(c2); box.appendChild(g2); }
+}
+function drawHidden() { const box = $("hideList"); if (!box) return; box.textContent = ""; $("hideNone").hidden = !!OPT.hide.length;
+  for (const h of OPT.hide.slice().sort()) { const b = el("button", "", h + "  ✕"); b.type = "button"; b.title = "Show " + h + " again"; b.onclick = () => { OPT.hide = OPT.hide.filter((x) => x !== h); saveOpt(); drawHidden(); if (RUN) drawResultsNow(); }; box.appendChild(b); } }
 const KIND_TEXT = { same: ["Same picture", "ok"], mirror: ["Same, mirrored", "ok"], wider: ["Wider: yours is cut from this", "g"], edited: ["Edited copy", ""], part: ["A part of yours", ""] };
 let drawTimer = 0;
 function drawResults() { clearTimeout(drawTimer); drawTimer = setTimeout(drawResultsNow, 120); }
@@ -437,9 +505,9 @@ function drawResultsNow() {
   const run = RUN, box = $("res"), bestBox = $("best"); box.textContent = "";
   $("resHead").hidden = !run || !run.res.length; $("resMsg").hidden = true; bestBox.hidden = true;
   if (!run) return;
-  const list = sorted(run), best = bestOf(run), inPx = IN.w * IN.h;
-  $("bSort").textContent = OPT.sort === "match" ? "Sorted by closest match" : "Sorted by size";
-  $("resTitle").textContent = list.length + " cop" + (list.length === 1 ? "y" : "ies") + " found";
+  const all = sorted(run), list = all.filter(passes), best = bestOf(run), inPx = IN.w * IN.h;
+  drawFilters(all);
+  $("resTitle").textContent = all.length + " cop" + (all.length === 1 ? "y" : "ies") + " found" + (list.length !== all.length ? " · " + list.length + " shown" : "");
   if (best) {
     bestBox.hidden = false; bestBox.textContent = "";
     const bigger = best.w * best.h > inPx * 1.02, row = el("div", "bestrow"), im = el("img"); im.src = best.thumb; im.alt = ""; im.onclick = () => look(best);
@@ -455,6 +523,7 @@ function drawResultsNow() {
     if (best.saved && PHONE && best.saved.uri) { const sh = el("button", "ghost", "Share"); sh.type = "button"; sh.onclick = () => NATIVE.share(best.saved, "image/*"); acts.appendChild(sh); }
     const op = el("button", "ghost", best.page ? "Open its page" : "Open"); op.type = "button"; op.onclick = () => openUrl(best.page || best.url); acts.appendChild(op);
     const cp = el("button", "ghost", "Copy link"); cp.type = "button"; cp.onclick = () => copyText(best.url).then(() => toast("Link copied.")); acts.appendChild(cp);
+    if (bigger) { const dg = el("button", "ghost", "Search again from this one"); dg.type = "button"; dg.title = "Looks this bigger copy up instead of yours: the search engines often know more copies of a bigger, cleaner picture"; dg.onclick = guard(() => setInputFromLink(best.url)); acts.appendChild(dg); }
     inf.appendChild(acts); row.appendChild(im); row.appendChild(inf); bestBox.appendChild(row);
   }
   for (const r of list) {
@@ -470,8 +539,13 @@ function drawResultsNow() {
     const sv = el("button", r === best ? "" : "ghost", r.saved ? "Saved ✓" : "Save"); sv.type = "button"; sv.onclick = () => saveResult(r); acts.appendChild(sv);
     const op = el("button", "ghost", r.page ? "Page" : "Open"); op.type = "button"; op.title = r.page || r.url; op.onclick = () => openUrl(r.page || r.url); acts.appendChild(op);
     const cp = el("button", "ghost", "Link"); cp.type = "button"; cp.title = "Copy the picture's link"; cp.onclick = () => copyText(r.url).then(() => toast("Link copied.")); acts.appendChild(cp);
+    const more = el("div", "acts2");
+    const dg = el("button", "link", "Search from this"); dg.type = "button"; dg.title = "Looks this copy up instead of your picture"; dg.onclick = guard(() => setInputFromLink(r.url)); more.appendChild(dg);
+    const hs = el("button", "link", "Hide " + r.host); hs.type = "button"; hs.title = "Hides every copy from " + r.host + " (now and in later searches). Settings → Hidden sites brings it back."; hs.onclick = () => { if (OPT.hide.indexOf(r.host) < 0) { OPT.hide.push(r.host); OPT.hide = OPT.hide.slice(-300); saveOpt(); drawHidden(); } drawResultsNow(); toast(r.host + " is hidden. Settings → Hidden sites brings it back."); }; more.appendChild(hs);
+    b.appendChild(more);
     b.appendChild(acts); c.appendChild(b); box.appendChild(c);
   }
+  if (!list.length && all.length) { $("resMsg").hidden = false; $("resMsg").textContent = "Every copy found is hidden by the filters above. Press Clear the filters to see them."; }
   if (!list.length && !run.on) {
     const eng = Object.values(run.engines), allBad = eng.length && eng.every((e) => e.state === "bad" || e.state === "ask");
     $("resMsg").hidden = false;
@@ -494,7 +568,7 @@ function drawHistory() {
 }
 
 /* ---------------------------------------------------------------- wiring */
-const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { $("toast").hidden = true; toast(plain(e), true, 6000); alog("error: " + plain(e)); } };
+const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { $("toast").hidden = true; toast(plain(e), true, 6000); } };
 function show(tab) { for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === tab); for (const t of ["find", "hist", "set"]) $("tab-" + t).hidden = t !== tab; if (tab === "hist") drawHistory(); }
 $("tabs").onclick = (e) => { const b = e.target.closest("button[data-tab]"); if (b) show(b.dataset.tab); };
 $("bPick").onclick = () => $("pick").click();
@@ -525,7 +599,9 @@ document.addEventListener("drop", guard(async (e) => {
 $("bGo").onclick = guard(async () => startSearch());
 $("bStop").onclick = () => { stopSearch(); drawInput(); };
 $("bNew").onclick = () => { stopSearch(); IN = null; RUN = null; if (DESK) window.native.engineClose(); drawInput(); drawResultsNow(); $("link").value = ""; };
-$("bSort").onclick = () => { OPT.sort = OPT.sort === "match" ? "size" : "match"; saveOpt(); drawResultsNow(); };
+$("oMirror").checked = !!OPT.mirror; $("oMirror").onchange = () => { OPT.mirror = $("oMirror").checked; saveOpt(); };
+$("oCrop").checked = !!OPT.crop; $("oCrop").onchange = () => { OPT.crop = $("oCrop").checked; saveOpt(); };
+drawHidden();
 $("histClear").onclick = () => { store.set("hist", []); drawHistory(); };
 $("histOn").onclick = () => { show("set"); $("oHist").scrollIntoView({ block: "center" }); };
 // a yes/no question in the app's own look
@@ -562,5 +638,5 @@ window.__sharedText = (t) => { show("find"); guard(() => setInputFromLink(t))();
   const shared = guard(async () => { const fs = await takeSharedFiles(); const f = fs.find((x) => (x.type || "").startsWith("image/")); if (f) { show("find"); await setInput(f, { name: f.name }); } });
   window.__sharedArrived = shared; shared();
   drawHistory();
-  alog("opened" + (PHONE ? " on Android" : DESK ? " on Windows" : ""));
+
 })();

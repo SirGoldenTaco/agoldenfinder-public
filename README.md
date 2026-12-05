@@ -27,7 +27,11 @@ The first time you open it (and once after an update), a short **Start setup** g
 ## What it does
 
 - **Give it a picture:** a repost, a screenshot, a crop or an edited copy (choose a file, paste, drop it, or paste a link). It looks for the **biggest, sharpest copy** on the web and lists what matches, biggest first, with how many more pixels each has than yours.
-- **Search engines you choose:** Yandex, Google Lens, Bing, TinEye, SauceNAO and IQDB. **None is on at first**: pick them in *Settings → Where to look*.
+- **Search engines you choose:** Yandex, Google Lens, Bing, TinEye, SauceNAO, IQDB, Baidu and Sogou (Baidu and Sogou have their own index: wallpaper sites and reposts the others never list). **None is on at first**: pick them in *Settings → Where to look*.
+- **During a search, Also try + <engine>** next to the engines' results runs one engine you left off, for that search only.
+- **Filters above the copies found:** *Show* (All, Same picture, Wider (uncropped), Edited copies), *Size* (Any, Bigger than yours, 2× or more, 4× or more), *Type* (JPG, PNG, WEBP… from what was found) and *Sort* (Biggest first, Closest match, By site). A filter only hides: the title says how many are shown, and **Clear the filters** brings them all back. Filters last until the app closes; the sort is remembered on this device.
+- **Hide a site:** under each copy, **Hide <site>** hides every copy from that site, now and in later searches (the list is kept in the app's settings on this device). *Settings → Hidden sites* lists them; press one to show it again.
+- **Search deeper:** **Search again from this one** (on the biggest copy) and **Search from this** (under each copy) look that copy up instead of your picture, with the engines you switched on. *Settings → Search deeper → Also search a mirrored copy* and *Also search its middle part* (both off) ask each engine again with your picture flipped, and with its middle 70 %: one more search per engine each, so it takes longer and robot checks come sooner.
 - **How to look (optional, off):** look inside the pages that show it, include cropped and edited matches, show smaller copies too, start searching as soon as a picture is dropped; *How far to look*: Quick, Normal or Deep.
 - **Then:** **Save** a copy (to `C:\Users\<you>\aGolden\aGoldenFinder\Files` on Windows, `~/aGolden/aGoldenFinder/Files` on Linux), copy it, copy its link or open the page it came from. *Save the best one by itself when the search ends* is optional (off).
 - **Honest answers:** if an engine refuses the search, asks for a robot check or can't be reached, the app says so (for example *"TinEye refused the search (error 405)"*), never "nothing found".
@@ -69,14 +73,13 @@ its own folder (see [Where it keeps things](#where-it-keeps-things)), never next
 
 **Settings → Change…** picks another folder; **Use the default** goes back. When you change it, the app asks whether to move what's already saved: nothing moves from a folder you picked (only from its own Files folder); anything else in that folder stays, and if there's nothing of its own, nothing is asked. Settings → **This app's folder** → **Open** shows where the app itself is.
 
-**A note from aGoldenHub (Windows).** Only if you use [aGoldenHub](https://github.com/SirGoldenTaco/agoldenhub-public) and click this app there while it is already open, and Windows won't let the Hub bring the window up itself (the app sits in the tray, for example): the Hub writes `C:\Users\<you>\aGolden\aGoldenFinder\Settings\raise.txt`, holding a time stamp and nothing else. The app looks for that file about twice a second, deletes it and brings its window to the front. If the app hasn't taken it after about a second, the Hub deletes it itself; the app also deletes a leftover one when it starts. Nothing is read from the note and nothing goes online.
-
 ## What it touches on your PC
 
 ### Windows
 | | |
 |---|---|
 | **Reads** | The picture you give it. Nothing else of yours. |
+| **Notes from aGoldenHub** | While the app runs, it looks about twice a second for two small note files in its own `Settings` folder: `quit.txt`, left by [aGoldenHub](https://github.com/SirGoldenTaco/agoldenhub-public) before it updates, uninstalls or closes the app, or by a second copy of this app when you choose its **Force close** (the open copy then quits the normal way), and `raise.txt`, left by aGoldenHub when you click the app there while it is already open (it comes to the front). The app deletes the note and reads nothing from it; it also deletes a leftover one when it starts. Nothing goes online. |
 | **Writes** | `C:\Users\<you>\aGolden\aGoldenFinder\Settings` (settings; your history only if you turn it on) and the copies you save in `C:\Users\<you>\aGolden\aGoldenFinder\Files` (or the folder you choose). While an update you chose installs: the new `.exe` next to the old one, swapped in place. |
 | **Changes to Windows** | Only if you turn on *Start with Windows*: one entry in your user's startup list (Task Manager → Startup apps), removed when you turn it off. |
 | **Administrator rights** | Never asked for. |
@@ -95,11 +98,11 @@ its own folder (see [Where it keeps things](#where-it-keeps-things)), never next
 
 Everything else happens only when you use the feature:
 
-- **A search** (only when you start one, with the engines you switched on): **your picture** (or its link, if it came from a link) goes to those engines: `yandex.com`, `lens.google.com`, `www.bing.com`, `tineye.com` (its results address, `tineye.com/api/v1/result_json/`), `saucenao.com`, `iqdb.org`. Each opens in its own hidden window inside the app and runs as it would in a browser, with its own scripts and cookies; **the cookies are kept in memory only and forgotten when the app closes**. The engines see your IP address, as for any search.
+- **A search** (only when you start one, with the engines you switched on): **your picture** (or its link, if it came from a link) goes to those engines: `yandex.com`, `lens.google.com`, `www.bing.com`, `tineye.com` (its results address, `tineye.com/api/v1/result_json/`), `saucenao.com`, `iqdb.org`, `graph.baidu.com`, `pic.sogou.com`. With *Search from this* it is that copy instead of your picture; with *Search deeper* on, also a flipped copy and the middle part of your picture. Each opens in its own hidden window inside the app and runs as it would in a browser, with its own scripts and cookies; **the cookies are kept in memory only and forgotten when the app closes**. The engines see your IP address, as for any search.
 - **Comparing:** the pictures on their results are downloaded to be compared with yours; with *Look inside the pages that show it* on, the pages they point to are opened too. For pictures on some well-known sites (Twitter/X, Reddit, Imgur, Pinterest, Discord's picture links, Wikimedia, Tumblr, Google/Blogger, Flickr, YouTube thumbnails, ArtStation, 9GAG) it also tries that same site's full-size address.
 - **Robot checks:** if an engine asks you to prove you're not a robot, the app says so and you can open its window to answer it yourself.
 - **Save / Copy:** downloads the copy you chose, from where it is.
-- **Update checks:** `api.github.com`: this repo's newest release, and its download when you press Update.
+- **Update checks:** `github.com`: where this repo's "newest release" address points (that is the newest version), and the file's plain download link when you press Update. GitHub doesn't count either one against its hourly limit; if it ever says "too many", the app tells you the time to try again.
 - **Open the page:** opens it in your browser, only when you click it.
 
 - **The aGoldenHub card and bar** (Settings → aGoldenHub): the card shows one of the other public aGolden apps, with a link to
