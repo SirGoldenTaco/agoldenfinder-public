@@ -1,4 +1,4 @@
-<!-- source-sha256: 127d244c63aa2c83c6b7088f6a79265fa988350d1cf404c0ff3b1e8188f1e834 -->
+<!-- source-sha256: b98ee44f6a881216d985f1ea8a3fad5dd8f2c9a8a17892942da56369c6b10410 -->
 > Цю сторінку перекладено автоматично, вона може містити помилки. Основною є сторінка англійською: [README.md](README.md).
 
 # aGoldenFinder
@@ -18,7 +18,7 @@
 
 ## Спеціальні подяки
 
-- **Leyley** ([@blankedblaze-a11y](https://github.com/blankedblaze-a11y)): людський мозок, тестування та ідеї
+- **Leyley** ([@ThatGirlLeyley](https://github.com/ThatGirlLeyley)): людський мозок, тестування та ідеї
 - **ryuuko-kryoto** ([@ryuuko-kryoto](https://github.com/ryuuko-kryoto)): людський мозок, тестування та ідеї
 - **licorecoil** ([@licorecoil](https://github.com/licorecoil)): людський мозок, тестування та ідеї
 - **paranoid.K** ([@ParanoidKryoTo](https://github.com/ParanoidKryoTo)): людський мозок, тестування та ідеї

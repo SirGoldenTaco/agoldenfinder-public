@@ -1,4 +1,4 @@
-<!-- source-sha256: 127d244c63aa2c83c6b7088f6a79265fa988350d1cf404c0ff3b1e8188f1e834 -->
+<!-- source-sha256: b98ee44f6a881216d985f1ea8a3fad5dd8f2c9a8a17892942da56369c6b10410 -->
 > Cette page a été traduite automatiquement et peut contenir des erreurs. La page en anglais fait foi : [README.md](README.md).
 
 # aGoldenFinder
@@ -20,7 +20,7 @@ tout moment : un menu que vous pouvez replier, avec une barre de recherche, chaq
 
 ## Remerciements spéciaux
 
-- **Leyley** ([@blankedblaze-a11y](https://github.com/blankedblaze-a11y)) : cerveau humain, tests et idées
+- **Leyley** ([@ThatGirlLeyley](https://github.com/ThatGirlLeyley)) : cerveau humain, tests et idées
 - **ryuuko-kryoto** ([@ryuuko-kryoto](https://github.com/ryuuko-kryoto)) : cerveau humain, tests et idées
 - **licorecoil** ([@licorecoil](https://github.com/licorecoil)) : cerveau humain, tests et idées
 - **paranoid.K** ([@ParanoidKryoTo](https://github.com/ParanoidKryoTo)) : cerveau humain, tests et idées

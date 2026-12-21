@@ -1,4 +1,4 @@
-<!-- source-sha256: 127d244c63aa2c83c6b7088f6a79265fa988350d1cf404c0ff3b1e8188f1e834 -->
+<!-- source-sha256: b98ee44f6a881216d985f1ea8a3fad5dd8f2c9a8a17892942da56369c6b10410 -->
 > Ta strona została przetłumaczona maszynowo i może zawierać błędy. Wersją odniesienia jest strona po angielsku: [README.md](README.md).
 
 # aGoldenFinder
@@ -18,7 +18,7 @@ Aplikacja otwiera się w języku urządzenia, jeśli go posiada, w przeciwnym ra
 
 ## Specjalne podziękowania
 
-- **Leyley** ([@blankedblaze-a11y](https://github.com/blankedblaze-a11y)): mózg, testy i pomysły
+- **Leyley** ([@ThatGirlLeyley](https://github.com/ThatGirlLeyley)): mózg, testy i pomysły
 - **ryuuko-kryoto** ([@ryuuko-kryoto](https://github.com/ryuuko-kryoto)): mózg, testy i pomysły
 - **licorecoil** ([@licorecoil](https://github.com/licorecoil)): mózg, testy i pomysły
 - **paranoid.K** ([@ParanoidKryoTo](https://github.com/ParanoidKryoTo)): mózg, testy i pomysły
