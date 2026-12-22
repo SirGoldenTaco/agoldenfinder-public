@@ -8,6 +8,9 @@
  * biggest first. Nothing is uploaded anywhere except to the search engines you leave switched on. */
 "use strict";
 const DESK = NATIVE.kind === "e", PHONE = NATIVE.kind === "a";
+// phone + tablet round (owner 12-19, pick B): the phone's width classes; text size zooms the page, and a page wider than the screen widens innerWidth, so the screen's width counts too
+function fFit() { if (!PHONE) return; const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1, w = Math.min(innerWidth, screen.width || innerWidth) / z, c = document.documentElement.classList; c.toggle("fP", w < 600); c.toggle("fN", w < 360); c.toggle("fT", w >= 700); c.toggle("fW", w >= 1000); }
+fFit(); addEventListener("resize", fFit); setTimeout(fFit, 500);
 if (DESK) $("winCard").hidden = false;      // Settings → Window: the tray and start switches (Windows and Linux)
 const enc = encodeURIComponent;
 const plain = (e) => String((e && e.message) || e || "Something went wrong.").replace(/^Error:\s*/, "");
@@ -44,7 +47,7 @@ const ENGINES = [
     byUrl: (u) => "https://pic.sogou.com/ris?query=" + enc(u) + "&flag=1&drag=0",
     post: () => ({ action: "https://pic.sogou.com/pic/upload_pic.jsp", fileField: "pic_path" }) },
 ];
-const OPT = Object.assign({ pages: false, loose: false, small: false, auto: false, save: false, depth: "normal", sort: "size", ai: false, hist: false, mirror: false, crop: false, hide: [] }, store.get("opt", {}));
+const OPT = Object.assign({ pages: false, loose: false, small: false, auto: false, save: false, depth: "normal", sort: "size", ai: false, hist: false, mirror: false, crop: false, clean: false, lib: false, clip: false, hide: [] }, store.get("opt", {}));
 OPT.eng = Object.assign({ yandex: false, google: false, bing: false, tineye: false, saucenao: false, iqdb: false, baidu: false, sogou: false }, OPT.eng || {});
 delete OPT.eng.ascii2d;
 if (!Array.isArray(OPT.hide)) OPT.hide = [];
@@ -109,6 +112,45 @@ function mini(im) {
   for (let y = 0; y < h; y++) { let row = 0; for (let x = 0; x < w; x++) { const i = (y * w + x) * 4, a = d[i + 3] / 255; row += (d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114) * a + 255 * (1 - a); sat[(y + 1) * (w + 1) + x + 1] = sat[y * (w + 1) + x + 1] + row; } }
   return { w, h, sat };
 }
+/* For "clean" copies: a 64 x 64 grey picture of the whole frame, brightness and contrast evened out, so copies of the
+   same picture can be laid over each other whatever their size; and how many rows or columns at each edge are one flat
+   colour (a border or frame). */
+const GN = 64;
+function gray(im, flip) {
+  const c = document.createElement("canvas"); c.width = GN; c.height = GN; const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingQuality = "high";
+  if (flip) { x.translate(GN, 0); x.scale(-1, 1); } x.drawImage(shrink(im, 256), 0, 0, GN, GN);
+  const d = x.getImageData(0, 0, GN, GN).data, g = new Float32Array(GN * GN); let sum = 0;
+  for (let i = 0; i < GN * GN; i++) { g[i] = d[i * 4] * 0.299 + d[i * 4 + 1] * 0.587 + d[i * 4 + 2] * 0.114; sum += g[i]; }
+  const mean = sum / (GN * GN); let v = 0; for (let i = 0; i < GN * GN; i++) v += (g[i] - mean) * (g[i] - mean); const sd = Math.sqrt(v / (GN * GN)) || 1;
+  // flat edges, measured before evening out: a row or column whose pixels all sit within a few grey levels
+  const flat = (get) => { let n = 0; for (; n < GN / 3; n++) { let lo = 255, hi = 0; for (let k = 0; k < GN; k++) { const q = get(n, k); if (q < lo) lo = q; if (q > hi) hi = q; } if (hi - lo > 10) break; } return n; };
+  const edge = [flat((n, k) => g[n * GN + k]), flat((n, k) => g[(GN - 1 - n) * GN + k]), flat((n, k) => g[k * GN + n]), flat((n, k) => g[k * GN + GN - 1 - n])];
+  for (let i = 0; i < GN * GN; i++) g[i] = (g[i] - mean) / sd * 50;
+  return { g, edge };
+}
+/* Which copies carry something the others don't (a watermark, a logo, added text): every copy of the same picture is
+   compared with the middle value of all of them, block by block. A copy with a few blocks far off, while the rest
+   matches, gets mark = where; one that matches everywhere gets clean. It takes at least three pictures (yours counts),
+   and it is a guess: it only tags, it never hides. */
+function markScan(run) {
+  const L = run.res.filter((r) => r.g && KIND_RANK[r.kind] === 0), all = IN && IN.g ? [{ g: IN.g.g, mine: true }].concat(L.map((r) => ({ g: r.g.g, r }))) : [];
+  const key = L.length + ":" + (IN ? IN.blobUrl : ""); if (run.markKey === key) return; run.markKey = key;
+  for (const r of L) { r.mark = ""; r.cleanOk = false; r.border = !!(IN && IN.g && r.g.edge.some((e, i) => e >= 2 && e > IN.g.edge[i] + 1)); }
+  if (IN) IN.mark = "";
+  if (all.length < 3) return;
+  const n = all.length, med = new Float32Array(GN * GN), col = new Float32Array(n);
+  for (let i = 0; i < GN * GN; i++) { for (let k = 0; k < n; k++) col[k] = all[k].g[i]; const t = Array.prototype.slice.call(col).sort((a, b) => a - b); med[i] = n % 2 ? t[(n - 1) / 2] : (t[n / 2 - 1] + t[n / 2]) / 2; }
+  const B = 8, S = GN / B;
+  for (const a of all) {
+    const blocks = []; for (let by = 0; by < B; by++) for (let bx = 0; bx < B; bx++) { let d = 0; for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const i = (by * S + y) * GN + bx * S + x; d += Math.abs(a.g[i] - med[i]); } blocks.push(d / (S * S)); }
+    const base = blocks.slice().sort((x, y) => x - y)[B * B / 2], hot = []; blocks.forEach((d, i) => { if (d > Math.max(14, base * 4)) hot.push(i); });
+    let where = "";
+    if (hot.length >= 1 && hot.length <= 12 && base < 9) { const cx = hot.reduce((t, i) => t + (i % B), 0) / hot.length, cy = hot.reduce((t, i) => t + Math.floor(i / B), 0) / hot.length;
+      where = (cy < 2.5 ? "top" : cy > 4.5 ? "bottom" : "middle") + (cx < 2.5 ? " left" : cx > 4.5 ? " right" : cy < 2.5 || cy > 4.5 ? "" : ""); }
+    if (a.mine) IN.mark = where; else { a.r.mark = where; a.r.cleanOk = !where && !a.r.border && base < 9; }
+  }
+}
+const dirty = (r) => !!(r.mark || r.border);
 const HW = 16, HH = 16;
 /** Fingerprint of a window of a mini: 16 x 16 "is this cell darker than the one to its right" answers (256 bits). */
 function hashOf(m, x0, y0, ww, hh, flip) {
@@ -233,8 +275,8 @@ let RUN = null;                                 // the search in progress (or th
 const fmtPx = (w, h) => w + " × " + h;
 const fmtMP = (w, h) => { const mp = (w * h) / 1e6; return (mp >= 10 ? mp.toFixed(0) : mp >= 1 ? mp.toFixed(1) : mp.toFixed(2)) + " MP"; };
 
-async function setInput(blob, info) {
-  info = info || {};
+async function setInput(blob, info, fromQueue) {
+  info = info || {}; if (!fromQueue) QC = null;
   let im; try { im = await decode(blob); } catch (e) { throw new Error("That file isn't a picture this app can open."); }
   const { w, h } = dimsOf(im);
   if (w < 24 || h < 24) throw new Error("That picture is too small to look up.");
@@ -244,11 +286,12 @@ async function setInput(blob, info) {
   try { const c0 = shrink(im, 1400), cm = document.createElement("canvas"); cm.width = c0.width; cm.height = c0.height; const xm = cm.getContext("2d"); xm.translate(cm.width, 0); xm.scale(-1, 1); xm.drawImage(c0, 0, 0); b64m = cm.toDataURL("image/jpeg", 0.9).split(",")[1];
     const cc = document.createElement("canvas"), cw = Math.round(c0.width * 0.7), ch = Math.round(c0.height * 0.7); cc.width = cw; cc.height = ch; cc.getContext("2d").drawImage(c0, Math.round((c0.width - cw) / 2), Math.round((c0.height - ch) / 2), cw, ch, 0, 0, cw, ch); b64c = cc.toDataURL("image/jpeg", 0.9).split(",")[1]; } catch (e) {}
   stopSearch();
-  IN = { blob, w, h, mini: m, thumb: thumbUrl(im, 420), small: thumbUrl(im, 110), b64: send.split(",")[1], b64m, b64c, url: info.url || "", page: info.page || "", name: info.name || "", bytes: blob.size, type: blob.type || "" };
+  let g0 = null; try { g0 = gray(im); } catch (e) {}
+  IN = { blob, blobUrl: URL.createObjectURL(blob), g: g0, w, h, mini: m, thumb: thumbUrl(im, 420), small: thumbUrl(im, 110), b64: send.split(",")[1], b64m, b64c, url: info.url || "", page: info.page || "", name: info.name || "", bytes: blob.size, type: blob.type || "" };
   if (im.close) im.close();
   RUN = null; drawInput(); drawResults();
 
-  if (OPT.auto) startSearch();
+  if (OPT.auto || (fromQueue && Q.filter((x) => x.state === "wait" || x.state === "run").length > 1)) startSearch();
 }
 async function setInputFromLink(text) {
   const u = (String(text).match(/https?:\/\/[^\s<>"']+/) || [])[0];
@@ -268,15 +311,41 @@ async function setInputFromLink(text) {
   await setInput(new Blob([best.r.bytes], { type: best.r.type || "image/jpeg" }), { url: best.url, page: best.page || "", name: best.url.split("/").pop().split("?")[0] });
 }
 
-async function aiGuess() {}          // Claude's guess isn't in the public copy
+/* ✨ AI's guess (Settings → AI/Internet: who answers is picked there): the AI looks at the picture and says what it is and
+   where it comes from (the artist, the game or show, the photographer, the original post…). That's shown under your
+   picture, and its words are searched as text on Bing Images too, which finds originals that a picture search misses
+   (the original is often much bigger and posted somewhere the copy never was). */
+async function aiGuess(run) {
+  if (!OPT.ai || !AGC.ready() || !NATIVE.kind) return;
+  run.ai = { state: "run" }; run.enginesLeft++; drawInput();          // the search isn't over until the AI's searches are done
+  try {
+    const req = { model: "claude-haiku-5-5", max_tokens: 500, tools: [{ name: "guess", description: "Report the answer.", input_schema: { type: "object", properties: {
+        what: { type: "string", description: "What the picture is, in a few words" }, source: { type: "string", description: "Where it most likely comes from: artist, game, film, show, photographer, brand or site; empty when unknown" },
+        queries: { type: "array", items: { type: "string" }, description: "Up to 3 text searches that would find the original picture" } }, required: ["what", "source", "queries"] } }], tool_choice: { type: "auto" }, system: "Answer only by calling the guess tool, with nothing else.",
+      messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: IN.thumb.split(",")[1] } }, { type: "text", text: "Someone wants to find the original, biggest version of this picture on the web. What is it, and where does it most likely come from (artist, game, film, show, photographer, brand, website)? Then write up to 3 text searches (a few words each) that would find the original picture on an image search engine. If you can't tell its source, leave source empty and make the searches describe the picture." }] }] };
+    const j = await AGC.ask("agoldenfinder", req);
+    const g = AGC.tool(j); if (!g) throw new Error("no answer"); if (RUN !== run) return;
+    run.ai = { state: "ok", what: String(g.what || ""), source: String(g.source || "") };
+    const qs = (Array.isArray(g.queries) ? g.queries : []).map((q) => String(q).trim()).filter(Boolean).slice(0, 3);
+
+    drawInput();
+    for (const q of qs) {
+      if (RUN !== run || !run.on) break;
+      try { const r = await engineSearch("bingtext", { url: "https://www.bing.com/images/search?q=" + enc(q) + "&qft=+filterui:imagesize-wallpaper", wait: 14000 }); if (RUN === run && r && r.ok) feed(run, r.urls || [], "AI's guess"); }
+      catch (e) {}
+    }
+  } catch (e) { if (RUN === run) { run.ai = { state: "bad", note: plain(e) }; drawInput(); } }
+  finally { if (RUN === run) { run.enginesLeft--; if (!run.on && !run.stopped && (run.imgs.length || run.pages.length)) run.on = true; pump(run); } }
+}
 function stopSearch() { if (RUN && RUN.on) { RUN.on = false; RUN.stopped = true; drawStatus(); } }
 function startSearch() {
   if (!IN) return;
   if (!ENGINES.some((e) => OPT.eng[e.id])) { toast("Switch on at least one search engine first: Settings → Where to look.", true, 7000); return; }
+  if (!AGC.net()) { toast("Internet is off in this app (Settings → AI/Internet): a search goes to the search engines.", true, 7000); return; }
   if (!NATIVE.kind) { toast("Searching works in the Windows and Linux apps.", true, 6000); }
   stopSearch();
   const lim = DEPTH[OPT.depth] || DEPTH.normal;
-  const run = RUN = { on: true, id: Date.now(), lim, imgs: [], pages: [], seen: new Set(), seenPage: new Set(), res: [], keys: new Set(), doneImgs: 0, donePages: 0, active: 0, engines: {}, enginesLeft: 0, t0: Date.now() };
+  const run = RUN = { on: true, id: Date.now(), lim, imgs: [], pages: [], seen: new Set(), seenPage: new Set(), meta: new Map(), res: [], keys: new Set(), doneImgs: 0, donePages: 0, active: 0, engines: {}, enginesLeft: 0, t0: Date.now() };
   if (DESK) window.native.engineClose();
   if (IN.url) for (const v of upgrades(IN.url)) queueImage(run, v, 20, "the link you gave", IN.page);
   for (const e of ENGINES) if (OPT.eng[e.id]) runEngine(run, e);
@@ -361,16 +430,40 @@ async function checkImage(run, c) {
     const key = w + "x" + h + ":" + r.bytes.length; if (run.keys.has(key)) return; run.keys.add(key);
     const k = Math.sqrt((w * h) / (IN.w * IN.h));
     const o = { url: r.url || c.url, w, h, bytes: r.bytes.length, type: (r.type || "").replace("image/", "").replace("jpeg", "jpg") || (/\.(\w{3,4})(?:$|\?)/.exec(c.url) || [])[1] || "", kind: rel.kind, d: rel.d, part: rel.part || 0, from: c.from, page: c.page, host: hostOf(r.url || c.url), ratio: k, thumb: thumbUrl(im, 420) };
+    if (rel.kind === "same" || rel.kind === "mirror") { try { o.g = gray(im, rel.kind === "mirror"); } catch (e) {} }
     if ((rel.kind === "same" || rel.kind === "mirror") && k >= 1.25) { const q = enlarged(im); if (q) { o.e1 = q.e1; o.fall = q.fall; o.soft = q.soft; } }
     run.res.push(o); drawResults();
   } finally { if (im.close) im.close(); }
 }
+/* Where a picture comes from: the date and the author a page gives about itself (its own tags, or a date in its
+   address). Nothing is guessed: a page that says nothing gives nothing. */
+function pageMeta(html, url) {
+  const head = html.slice(0, 500000), m = (re) => { const x = re.exec(head); return x ? x[1].trim() : ""; };
+  const tag = (names) => { for (const n of names) { const v = m(new RegExp("<meta[^>]+(?:property|name|itemprop)=[\"']" + n + "[\"'][^>]*content=[\"']([^\"']+)", "i")) || m(new RegExp("<meta[^>]+content=[\"']([^\"']+)[\"'][^>]*(?:property|name|itemprop)=[\"']" + n + "[\"']", "i")); if (v) return v; } return ""; };
+  const ds = tag(["article:published_time", "datePublished", "og:published_time", "dc\\.date", "dcterms\\.created", "pubdate", "uploadDate", "parsely-pub-date", "date"]) || m(/"datePublished"\s*:\s*"([^"]+)"/i) || m(/"uploadDate"\s*:\s*"([^"]+)"/i) || m(/"dateCreated"\s*:\s*"([^"]+)"/i) || m(/<time[^>]+datetime=["']([^"']+)/i);
+  let t = Date.parse(ds); if (!(t > 0)) { const u = /\/((?:19|20)\d\d)[\/-](\d{1,2})(?:[\/-](\d{1,2}))?\//.exec(url || ""); t = u ? Date.UTC(+u[1], +u[2] - 1, +(u[3] || 1)) : 0; }
+  if (!(t > Date.UTC(1995, 0, 1) && t < Date.now() + 864e5)) t = 0;
+  let author = tag(["author", "article:author", "twitter:creator", "dc\\.creator", "parsely-author"]) || m(/"author"\s*:\s*\{[^}]*?"name"\s*:\s*"([^"]+)"/i) || m(/"author"\s*:\s*"([^"]+)"/i);
+  if (/^https?:/i.test(author)) author = decodeURIComponent(author.replace(/[\/?#]+$/, "").split("/").pop() || "");
+  author = author.replace(/&amp;/g, "&").replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/<[^>]*>/g, "").trim().slice(0, 60);
+  return { t, author };
+}
+const metaOf = (run, r) => (r.page && run.meta && run.meta.get(r.page)) || null;
+/** The earliest dated page among the copies of the same picture (wider ones count: the original is often wider). */
+function sourceOf(run) {
+  const L = run.res.filter((r) => KIND_RANK[r.kind] <= 1).map((r) => ({ r, m: metaOf(run, r) })).filter((x) => x.m && x.m.t).sort((a, b) => a.m.t - b.m.t);
+  if (!L.length) return null;
+  const seen = new Set([L[0].r.host]), then = []; for (const x of L.slice(1)) { if (seen.has(x.r.host)) continue; seen.add(x.r.host); then.push(x); }
+  return { first: L[0], author: L[0].m.author || (L.find((x) => x.m.author) || { m: {} }).m.author || "", then };
+}
+const fmtDay = (t) => new Date(t).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 async function readPage(run, p) {
   run.donePages++;
   const r = await grab(p.url, { max: 3e6, cut: true, accept: "text/html,application/xhtml+xml,*/*;q=0.8", timeout: 15000 });
   if (RUN !== run || !run.on || !r.ok) return;
   if (/^image\//.test(r.type || "")) { queueImage(run, r.url || p.url, 6, p.from, ""); return; }
   const html = new TextDecoder().decode(r.bytes);
+  try { const pm = pageMeta(html, r.url || p.url); if (pm.t || pm.author) { run.meta.set(r.url || p.url, pm); run.meta.set(p.url, pm); } } catch (e) {}
   for (const c of pageImages(html, r.url || p.url, run.lim.per)) for (const [i, v] of upgrades(c.url).entries()) queueImage(run, v, Math.min(7, c.score * 0.6) + (v === c.url ? 0 : 1 - i * 0.2), p.from, r.url || p.url);
 }
 function finish(run) {
@@ -378,16 +471,18 @@ function finish(run) {
   drawInput(); drawResults(); drawStatus();
   const best = bestOf(run);
 
+  qDone(run);
   if (!OPT.hist) return;                                    // History is off: nothing is kept
   const h = store.get("hist", []); h.unshift({ at: Date.now(), thumb: IN.small, w: IN.w, h: IN.h, n: run.res.length, best: best ? { url: best.url, w: best.w, h: best.h, host: best.host, page: best.page || "" } : null }); store.set("hist", h.slice(0, 25)); drawHistory();
-  if (OPT.save && best && best.w * best.h > IN.w * IN.h * 1.02) saveResult(best, true);
+  if (OPT.lib && best && best.w * best.h > IN.w * IN.h * 1.02) keep(best, true).catch(() => {});
+  else if (OPT.save && best && best.w * best.h > IN.w * IN.h * 1.02) saveResult(best, true);
 }
 const KIND_RANK = { same: 0, mirror: 0, wider: 1, edited: 2, part: 3 };
 function sorted(run) {
   const list = run.res.slice();
   if (OPT.sort === "match") list.sort((a, b) => KIND_RANK[a.kind] - KIND_RANK[b.kind] || a.d - b.d || b.w * b.h - a.w * a.h);
   else if (OPT.sort === "site") list.sort((a, b) => String(a.host).localeCompare(String(b.host)) || b.w * b.h - a.w * a.h);
-  else list.sort((a, b) => (KIND_RANK[a.kind] > 0) - (KIND_RANK[b.kind] > 0) || b.w * b.h - a.w * a.h || b.bytes - a.bytes);
+  else list.sort((a, b) => (KIND_RANK[a.kind] > 0) - (KIND_RANK[b.kind] > 0) || (OPT.clean ? dirty(a) - dirty(b) : 0) || b.w * b.h - a.w * a.h || b.bytes - a.bytes);
   return list;
 }
 /** The pick: the biggest copy of the same picture that isn't just an enlarged small one. */
@@ -395,7 +490,10 @@ function bestOf(run) {
   const same = run.res.filter((r) => KIND_RANK[r.kind] === 0).sort((a, b) => b.w * b.h - a.w * a.h || b.bytes - a.bytes);
   if (!same.length) return null;
   const real = same.find((r) => !r.soft);          // the biggest one may be a small copy blown up: a real one close to its size wins
-  return same[0].soft && real && real.w >= same[0].w * 0.6 ? real : same[0];
+  const pick = same[0].soft && real && real.w >= same[0].w * 0.6 ? real : same[0];
+  // "Prefer copies without a watermark or border": a clean one wins when it is still bigger than yours and not tiny next to the pick
+  if (OPT.clean && dirty(pick)) { const inPx = IN ? IN.w * IN.h : 0, c = same.find((r) => !r.soft && !dirty(r) && r.w * r.h > inPx * 1.02 && r.w >= pick.w * 0.5); if (c) return c; }
+  return pick;
 }
 
 /* ---------------------------------------------------------------- saving */
@@ -421,12 +519,12 @@ async function saveResult(r, quiet) {
 
 /* ---------------------------------------------------------------- drawing */
 function drawInput() {
-  $("srcCard").hidden = !IN; $("drop").hidden = !!IN;
-  if (!IN) return;
+  $("srcCard").hidden = !IN; $("fStart").hidden = !!IN; $("fRes").hidden = !IN || !RUN; drawQueue();
+  if (!IN) { drawStart(); return; }
   $("srcImg").src = IN.thumb; $("srcSize").textContent = fmtPx(IN.w, IN.h);
-  $("srcMeta").textContent = fmtMP(IN.w, IN.h) + " · " + fmtSize(IN.bytes) + (IN.url ? " · " + hostOf(IN.url) : IN.name ? " · " + IN.name.slice(0, 40) : "");
+  $("srcMeta").textContent = "· " + fmtMP(IN.w, IN.h) + " · " + fmtSize(IN.bytes) + (IN.url ? " · " + hostOf(IN.url) : IN.name ? " · " + IN.name.slice(0, 40) : "");
   const ai = RUN && RUN.ai; $("srcAi").hidden = !ai;
-  if (ai) $("srcAi").textContent = ai.state === "run" ? "✨ Claude is looking at it…" : ai.state === "ok" ? "✨ " + ai.what + (ai.source ? " · from " + ai.source : "") : "✨ Claude couldn't help this time: " + (ai.note || "");
+  if (ai) $("srcAi").textContent = ai.state === "run" ? "✨ " + AGC.name() + " is looking at it…" : ai.state === "ok" ? "✨ " + ai.what + (ai.source ? " · from " + ai.source : "") : "✨ " + AGC.name() + " couldn't help this time: " + (ai.note || "");
   const on = !!(RUN && RUN.on);
   $("bGo").hidden = on; $("bStop").hidden = !on; $("bGo").textContent = RUN ? "Search again" : "Find the biggest";
   drawEngines(); drawStatus();
@@ -464,7 +562,7 @@ function drawStatus() {
 }
 /* What the list shows of what was found (the chips above it). Nothing is thrown away: a filter only hides.
    Kind, size and type last until the app closes; hidden sites are kept (and listed in Settings → Hidden sites). */
-const FILT = { kind: "all", size: "any", type: "any" };
+const FILT = { kind: "all", size: "any", type: "any", clean: "any" };
 const F_KIND = [["all", "All"], ["same", "Same picture"], ["wider", "Wider (uncropped)"], ["edited", "Edited copies"]];
 const F_SIZE = [["any", "Any size"], ["bigger", "Bigger than mine"], ["x2", "2× or more"], ["x4", "4× or more"]];
 function passes(r) {
@@ -477,6 +575,7 @@ function passes(r) {
   if (FILT.size === "x2" && !(r.w >= IN.w * 1.95 || r.h >= IN.h * 1.95)) return false;
   if (FILT.size === "x4" && !(r.w >= IN.w * 3.9 || r.h >= IN.h * 3.9)) return false;
   if (FILT.type !== "any" && String(r.type || "").toLowerCase().replace("jpeg", "jpg") !== FILT.type) return false;
+  if (FILT.clean === "clean" && dirty(r)) return false;
   return true;
 }
 function drawFilters(all) {
@@ -484,15 +583,16 @@ function drawFilters(all) {
   const group = (label, opts, key) => { const g = el("div", "fg"); g.appendChild(el("span", "fl", label)); const c = el("div", "chips");
     for (const [v, t] of opts) { const b = el("button", FILT[key] === v ? "on" : "", t); b.type = "button"; b.onclick = () => { FILT[key] = v; drawResultsNow(); }; c.appendChild(b); } g.appendChild(c); box.appendChild(g); };
   group("Show", F_KIND, "kind"); group("Size", F_SIZE, "size");
+  if (all.some(dirty)) group("Clean", [["any", "Any"], ["clean", "No mark or border"]], "clean"); else FILT.clean = "any";
   const types = [...new Set(all.map((r) => String(r.type || "").toLowerCase().replace("jpeg", "jpg")).filter(Boolean))].sort();
   if (types.indexOf(FILT.type) < 0) FILT.type = "any";
   if (types.length > 1) group("Type", [["any", "Any"]].concat(types.map((t) => [t, t.toUpperCase()])), "type");
   const g = el("div", "fg"); g.appendChild(el("span", "fl", "Sort")); const c = el("div", "chips");
-  for (const [v, t] of [["size", "Biggest first"], ["match", "Closest match"], ["site", "By site"]]) { const b = el("button", OPT.sort === v ? "on" : "", t); b.type = "button"; b.onclick = () => { OPT.sort = v; saveOpt(); drawResultsNow(); }; c.appendChild(b); }
+  for (const [v, t] of [["size", OPT.clean ? "Best first (clean, then biggest)" : "Biggest first"], ["match", "Closest match"], ["site", "By site"]]) { const b = el("button", OPT.sort === v ? "on" : "", t); b.type = "button"; b.onclick = () => { OPT.sort = v; saveOpt(); drawResultsNow(); }; c.appendChild(b); }
   g.appendChild(c); box.appendChild(g);
   const nHid = all.filter((r) => OPT.hide.indexOf(r.host) >= 0).length;
-  if (nHid || FILT.kind !== "all" || FILT.size !== "any" || FILT.type !== "any") { const g2 = el("div", "fg"), c2 = el("div", "chips");
-    if (FILT.kind !== "all" || FILT.size !== "any" || FILT.type !== "any") { const b = el("button", "", "Clear the filters"); b.type = "button"; b.onclick = () => { FILT.kind = "all"; FILT.size = "any"; FILT.type = "any"; drawResultsNow(); }; c2.appendChild(b); }
+  if (nHid || FILT.kind !== "all" || FILT.size !== "any" || FILT.type !== "any" || FILT.clean !== "any") { const g2 = el("div", "fg"), c2 = el("div", "chips");
+    if (FILT.kind !== "all" || FILT.size !== "any" || FILT.type !== "any" || FILT.clean !== "any") { const b = el("button", "", "Clear the filters"); b.type = "button"; b.onclick = () => { FILT.kind = "all"; FILT.size = "any"; FILT.type = "any"; FILT.clean = "any"; drawResultsNow(); }; c2.appendChild(b); }
     if (nHid) { const b = el("button", "", nHid + " from hidden sites · show them"); b.type = "button"; b.title = OPT.hide.join(", "); b.onclick = () => { OPT.hide = []; saveOpt(); drawHidden(); drawResultsNow(); }; c2.appendChild(b); }
     g2.appendChild(c2); box.appendChild(g2); }
 }
@@ -503,14 +603,19 @@ let drawTimer = 0;
 function drawResults() { clearTimeout(drawTimer); drawTimer = setTimeout(drawResultsNow, 120); }
 function drawResultsNow() {
   const run = RUN, box = $("res"), bestBox = $("best"); box.textContent = "";
-  $("resHead").hidden = !run || !run.res.length; $("resMsg").hidden = true; bestBox.hidden = true;
+  $("resHead").hidden = !run || !run.res.length; $("resMsg").hidden = true; bestBox.hidden = true; $("fRes").hidden = !run || !IN; $("resCols").hidden = true;
   if (!run) return;
+  markScan(run);
   const all = sorted(run), list = all.filter(passes), best = bestOf(run), inPx = IN.w * IN.h;
   drawFilters(all);
   $("resTitle").textContent = all.length + " cop" + (all.length === 1 ? "y" : "ies") + " found" + (list.length !== all.length ? " · " + list.length + " shown" : "");
   if (best) {
     bestBox.hidden = false; bestBox.textContent = "";
-    const bigger = best.w * best.h > inPx * 1.02, row = el("div", "bestrow"), im = el("img"); im.src = best.thumb; im.alt = ""; im.onclick = () => look(best);
+    const bigger = best.w * best.h > inPx * 1.02;
+    bestBox.appendChild(el("div", "sec", "The best copy, against yours")); bestBox.firstChild.style.marginTop = "0";
+    // the same compare box is kept while this copy stays the best one, so the handle and the zoom don't jump back as results come in
+    if (!bestBox.__cmp || bestBox.__for !== best.url + "|" + IN.blobUrl) { bestBox.__cmp = cmpBox(IN.blobUrl, best, "yours · " + fmtPx(IN.w, IN.h), fmtPx(best.w, best.h)); bestBox.__for = best.url + "|" + IN.blobUrl; }
+    bestBox.appendChild(bestBox.__cmp); bestBox.appendChild(el("div", "kv", "Drag the handle; the wheel zooms both together. Double-click puts it back."));
     const inf = el("div", "inf");
     inf.appendChild(el("div", "kv", bigger ? (run.on ? "Biggest so far" : "Biggest copy found") : "No bigger copy " + (run.on ? "yet" : "was found") + ". The biggest match:"));
     inf.appendChild(el("div", "size", fmtPx(best.w, best.h)));
@@ -524,26 +629,46 @@ function drawResultsNow() {
     const op = el("button", "ghost", best.page ? "Open its page" : "Open"); op.type = "button"; op.onclick = () => openUrl(best.page || best.url); acts.appendChild(op);
     const cp = el("button", "ghost", "Copy link"); cp.type = "button"; cp.onclick = () => copyText(best.url).then(() => toast("Link copied.")); acts.appendChild(cp);
     if (bigger) { const dg = el("button", "ghost", "Search again from this one"); dg.type = "button"; dg.title = "Looks this bigger copy up instead of yours: the search engines often know more copies of a bigger, cleaner picture"; dg.onclick = guard(() => setInputFromLink(best.url)); acts.appendChild(dg); }
-    inf.appendChild(acts); row.appendChild(im); row.appendChild(inf); bestBox.appendChild(row);
+    { const kp = el("button", "ghost", inLib(best) ? "In the Library ✓" : "Keep in the Library"); kp.type = "button"; kp.onclick = guard(() => keep(best)); acts.appendChild(kp); }
+    const cb = el("button", "ghost", "Compare, full window"); cb.type = "button"; cb.onclick = () => cmpOpen(best); acts.appendChild(cb);
+    if (best.mark || best.border) inf.appendChild(el("div", "kv", best.border ? "This copy has a border or frame the others don't." : "A part of this copy (" + best.mark + ") differs from the other copies: often a watermark, a logo or added text."));
+    else if (best.cleanOk) inf.appendChild(el("div", "kv", "Clean: it matches the other copies everywhere (no watermark, border or added text spotted)."));
+    if (IN.mark) inf.appendChild(el("div", "kv", "Your own copy differs from the others at the " + IN.mark + ": it may carry a watermark or text the original doesn't have."));
+    inf.appendChild(acts); bestBox.appendChild(inf);
+    // where it comes from: the earliest page that gives a date, and the author that page names
+    const src = sourceOf(run), sb = el("div", "srcbox"); sb.appendChild(el("div", "sec", "Where it comes from"));
+    const row = (k, v, url) => { const d = el("div", "sr"); d.appendChild(el("span", null, k)); const b = el("b", null, v); if (url) { const o = el("button", "link", "Open"); o.type = "button"; o.onclick = () => openUrl(url); b.appendChild(o); } d.appendChild(b); sb.appendChild(d); };
+    if (src) { row("Earliest post", fmtDay(src.first.m.t) + " · " + src.first.r.host, src.first.r.page);
+      row("Likely author", src.author ? "“" + src.author + "” (the name that page gives)" : "No page names one.");
+      if (src.then.length) row("Then seen on", src.then.map((x) => x.r.host + " (" + new Date(x.m.t).getFullYear() + ")").join(", "));
+      sb.appendChild(el("div", "kv", "Dates and names come from the pages themselves. The earliest page found isn't always the first post: a page with no date can be older.")); }
+    else sb.appendChild(el("div", "kv", run.on ? "Looking for a page that gives a date…" : OPT.pages ? "None of the pages that show it gives a date." : "Switch on \"Look inside the pages that show it\" to read the pages' dates and authors."));
+    bestBox.appendChild(sb);
   }
+  $("resCols").hidden = !list.length;
   for (const r of list) {
     const c = el("div", "r" + (r === best ? " top" : "")), pv = el("div", "pv"), im = el("img"); im.src = r.thumb; im.alt = ""; im.loading = "lazy"; pv.appendChild(im); pv.onclick = () => look(r); c.appendChild(pv);
-    const b = el("div", "b"), sz = el("div", "sz", fmtPx(r.w, r.h)); sz.appendChild(el("small", null, fmtMP(r.w, r.h) + " · " + fmtSize(r.bytes) + (r.type ? " · " + r.type.toUpperCase() : ""))); b.appendChild(sz);
-    b.appendChild(el("div", "ho", r.host + (r.from ? " · via " + r.from : ""))); b.lastChild.title = r.url;
+    const sz = el("div", "sz", fmtPx(r.w, r.h)); sz.appendChild(el("small", null, fmtMP(r.w, r.h) + " · " + fmtSize(r.bytes))); c.appendChild(sz);
+    c.appendChild(el("div", "ty", (r.type || "").toUpperCase()));
+    const ho = el("div", "ho", r.host); ho.title = r.url; if (r.from) ho.appendChild(el("small", null, "via " + r.from)); c.appendChild(ho);
     const tags = el("div", "tags"), px = (r.w * r.h) / inPx;
     if (px > 1.02) tags.appendChild(el("span", "tag g", r.ratio >= 1.95 ? "×" + r.ratio.toFixed(1) + " bigger" : "+" + Math.round((px - 1) * 100) + "% pixels")); else if (px < 0.98) tags.appendChild(el("span", "tag", "smaller")); else tags.appendChild(el("span", "tag", "same size"));
     const kt = KIND_TEXT[r.kind]; tags.appendChild(el("span", "tag " + kt[1], kt[0]));
     if (r.soft) { const t = el("span", "tag w", "Enlarged?"); t.title = "No more detail than a smaller copy would have: it may have been blown up."; tags.appendChild(t); }
-    b.appendChild(tags);
-    const acts = el("div", "acts");
-    const sv = el("button", r === best ? "" : "ghost", r.saved ? "Saved ✓" : "Save"); sv.type = "button"; sv.onclick = () => saveResult(r); acts.appendChild(sv);
-    const op = el("button", "ghost", r.page ? "Page" : "Open"); op.type = "button"; op.title = r.page || r.url; op.onclick = () => openUrl(r.page || r.url); acts.appendChild(op);
-    const cp = el("button", "ghost", "Link"); cp.type = "button"; cp.title = "Copy the picture's link"; cp.onclick = () => copyText(r.url).then(() => toast("Link copied.")); acts.appendChild(cp);
-    const more = el("div", "acts2");
-    const dg = el("button", "link", "Search from this"); dg.type = "button"; dg.title = "Looks this copy up instead of your picture"; dg.onclick = guard(() => setInputFromLink(r.url)); more.appendChild(dg);
-    const hs = el("button", "link", "Hide " + r.host); hs.type = "button"; hs.title = "Hides every copy from " + r.host + " (now and in later searches). Settings → Hidden sites brings it back."; hs.onclick = () => { if (OPT.hide.indexOf(r.host) < 0) { OPT.hide.push(r.host); OPT.hide = OPT.hide.slice(-300); saveOpt(); drawHidden(); } drawResultsNow(); toast(r.host + " is hidden. Settings → Hidden sites brings it back."); }; more.appendChild(hs);
-    b.appendChild(more);
-    b.appendChild(acts); c.appendChild(b); box.appendChild(c);
+    c.appendChild(tags);
+    const cl = el("div", "cl"); if (r.border) { const t = el("span", "tag m", "Border"); t.title = "This copy has flat edges yours doesn't: a border or a frame."; cl.appendChild(t); }
+    if (r.mark) { const t = el("span", "tag m", "Mark?"); t.title = "A part of this copy (" + r.mark + ") differs from the other copies: often a watermark, a logo or added text. A guess from comparing the copies."; cl.appendChild(t); }
+    if (r.cleanOk) { const t = el("span", "tag c", "Clean"); t.title = "Matches the other copies everywhere."; cl.appendChild(t); }
+    c.appendChild(cl);
+    const ra = el("div", "ra"), lk = (t, tip, fn) => { const b = el("button", "link", t); b.type = "button"; if (tip) b.title = tip; b.onclick = fn; ra.appendChild(b); return b; };
+    lk(r.saved ? "Saved ✓" : "Save", "", () => saveResult(r));
+    lk("Compare", "Your picture against this copy, split by a handle you drag", () => cmpOpen(r));
+    lk(inLib(r) ? "Kept ✓" : "Keep", "Saves it into your folder and lists it in the Library tab", guard(() => keep(r)));
+    lk(r.page ? "Page" : "Open", r.page || r.url, () => openUrl(r.page || r.url));
+    lk("Link", "Copy the picture's link", () => copyText(r.url).then(() => toast("Link copied.")));
+    lk("Search from this", "Looks this copy up instead of your picture", guard(() => setInputFromLink(r.url)));
+    lk("Hide " + r.host, "Hides every copy from " + r.host + " (now and in later searches). Settings → Hidden sites brings it back.", () => { if (OPT.hide.indexOf(r.host) < 0) { OPT.hide.push(r.host); OPT.hide = OPT.hide.slice(-300); saveOpt(); drawHidden(); } drawResultsNow(); toast(r.host + " is hidden. Settings → Hidden sites brings it back."); });
+    c.appendChild(ra); box.appendChild(c);
   }
   if (!list.length && all.length) { $("resMsg").hidden = false; $("resMsg").textContent = "Every copy found is hidden by the filters above. Press Clear the filters to see them."; }
   if (!list.length && !run.on) {
@@ -554,6 +679,199 @@ function drawResultsNow() {
       : "No copy of this picture was found" + (OPT.small ? "." : " that is at least as big as yours.") + (OPT.depth !== "deep" ? " Settings has a deeper search." : "");
   }
 }
+/* Compare: your picture laid over a found copy, split by a handle you drag. Both are fitted into the same box, so the
+   same spot of each lines up when they are the same picture; the wheel zooms both together around the pointer, dragging
+   with the right button (or two fingers) isn't needed: a double-click puts the zoom back. */
+function cmpBox(mineSrc, r, lMine, lTheirs) {
+  const box = el("div", "cmp"), under = el("div", "ly"), over = el("div", "ly"), a = el("img"), b = el("img"), hd = el("div", "hd");
+  b.referrerPolicy = "no-referrer"; b.onerror = () => { b.onerror = null; b.src = r.thumb; }; b.src = r.url; a.src = mineSrc; a.alt = b.alt = "";
+  under.appendChild(b); over.appendChild(a); box.append(under, over, hd, el("span", "lb l", lMine), el("span", "lb rt", lTheirs));
+  let x = 0.5, z = 1, ox = 0, oy = 0;
+  const put = () => { over.style.clipPath = "inset(0 " + (100 - x * 100) + "% 0 0)"; hd.style.left = "calc(" + x * 100 + "% - 1px)"; const t = "translate(" + ox + "px," + oy + "px) scale(" + z + ")"; a.style.transform = t; b.style.transform = t; };
+  const at = (e) => { const q = box.getBoundingClientRect(); x = Math.max(0.02, Math.min(0.98, (e.clientX - q.left) / q.width)); put(); };
+  box.onpointerdown = (e) => { box.setPointerCapture(e.pointerId); at(e); box.onpointermove = at; };
+  box.onpointerup = box.onpointercancel = () => { box.onpointermove = null; };
+  box.addEventListener("wheel", (e) => { e.preventDefault(); const q = box.getBoundingClientRect(), k = (document.documentElement.style.zoom && parseFloat(getComputedStyle(document.documentElement).zoom)) || 1, px = (e.clientX - q.left) / k, py = (e.clientY - q.top) / k, nz = Math.max(1, Math.min(12, z * (e.deltaY < 0 ? 1.2 : 1 / 1.2)));
+    ox = px - (px - ox) * (nz / z); oy = py - (py - oy) * (nz / z); z = nz; if (z === 1) { ox = 0; oy = 0; } put(); }, { passive: false });
+  box.ondblclick = () => { z = 1; ox = 0; oy = 0; put(); };
+  box.reset = box.ondblclick; put(); return box;
+}
+function cmpOpen(r) {
+  if (!IN) return; const b = $("cmpB"); b.textContent = ""; const c = cmpBox(IN.blobUrl, r, "yours · " + fmtPx(IN.w, IN.h), fmtPx(r.w, r.h) + " · " + r.host); b.appendChild(c);
+  $("cmpT").textContent = fmtPx(r.w, r.h) + " · " + r.host + (r.kind !== "same" ? " · " + KIND_TEXT[r.kind][0] + ": the two may not line up exactly" : ""); $("cmpR").onclick = () => c.reset(); $("cmpO").hidden = false;
+}
+$("cmpX").onclick = () => { $("cmpO").hidden = true; $("cmpB").textContent = ""; };
+addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("cmpO").hidden) $("cmpX").click(); });
+
+/* Several pictures at once: they wait in a queue and are searched one after the other. With more than one waiting, each
+   search starts by itself. A finished one can be opened again from the strip (its copies are kept until the app closes
+   or you press Another picture). A link, or "Search from this", is looked up right away; the queue goes on after it. */
+let Q = [], QC = null;
+const qBusy = () => !!(RUN && RUN.on);
+async function qNext() {
+  const it = Q.find((x) => x.state === "wait"); if (!it || qBusy()) return;
+  it.state = "run"; QC = it;
+  try { await setInput(it.file, { name: it.file.name }, true); it.IN = IN; it.thumb = IN.small; if (!RUN) startSearch(); }
+  catch (e) { it.state = "bad"; it.note = plain(e); QC = null; drawQueue(); return qNext(); }
+  drawQueue();
+}
+function qAdd(files) {
+  const L = files.filter((f) => (f.type || "").startsWith("image/") || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(f.name || "")).slice(0, 200);
+  if (!L.length) throw new Error("There is no picture in what you gave.");
+  if (L.length === 1 && !Q.some((x) => x.state === "wait") && !qBusy()) { Q.push({ file: L[0], state: "one" }); QC = Q[Q.length - 1]; return setInput(L[0], { name: L[0].name }, true).then(() => { QC.IN = IN; QC.thumb = IN.small; QC.state = RUN ? "run" : "one"; drawQueue(); }); }
+  for (const f of L) Q.push({ file: f, state: "wait" });
+  toast(L.length === 1 ? "Added to the queue." : L.length + " pictures added to the queue."); drawQueue(); return qNext();
+}
+function qDone(run) { if (QC && QC.IN === IN) { QC.RUN = run; QC.state = "done"; } drawQueue(); if (Q.some((x) => x.state === "wait")) setTimeout(qNext, 700); }
+function drawQueue() {
+  const box = $("queue"); if (!box) return; const L = Q.filter((x) => x.state !== "one" || x.RUN || x === QC); box.textContent = ""; box.hidden = Q.length < 2;
+  if (Q.length < 2) return;
+  const done = Q.filter((x) => x.state === "done" || x.state === "bad").length;
+  box.appendChild(el("b", null, (window.tl || ((t, a, b) => t.replace("{1}", a).replace("{2}", b)))("Queue · {1} of {2}", Math.min(Q.length, done + (qBusy() ? 1 : 0)), Q.length)));
+  Q.forEach((it, i) => { const b = el("button", it === QC && it.state !== "done" ? "run" : it.state); b.type = "button"; if (it.thumb) b.style.backgroundImage = "url(" + it.thumb + ")";
+    b.appendChild(el("i", null, it.state === "done" ? "✓" : it.state === "bad" ? "✕" : it === QC ? "now" : "…")); b.title = (it.file.name || "") + (it.note ? " · " + it.note : "");
+    b.onclick = () => { if (qBusy()) { toast("A search is running. Wait for it, or press Stop."); return; } if (!it.IN) return; QC = it; IN = it.IN; RUN = it.RUN || null; drawInput(); drawResultsNow(); };
+    box.appendChild(b); });
+}
+/* folders dropped on the window: every picture inside (two levels deep, 200 at most) */
+async function droppedFiles(dt) {
+  const out = [], items = [...(dt.items || [])].map((i) => (i.webkitGetAsEntry ? i.webkitGetAsEntry() : null)).filter(Boolean);
+  if (!items.some((e) => e.isDirectory)) return [...(dt.files || [])];
+  const walk = async (e, depth) => { if (out.length >= 200) return;
+    if (e.isFile) { await new Promise((res) => e.file((f) => { out.push(f); res(); }, res)); return; }
+    if (!e.isDirectory || depth > 2) return; const rd = e.createReader();
+    for (;;) { const part = await new Promise((res) => rd.readEntries(res, () => res([]))); if (!part.length) break; for (const c of part) await walk(c, depth + 1); } };
+  for (const e of items) await walk(e, 0);
+  return out;
+}
+
+/* The screen before a picture: the switches of Settings within reach (the same switches: flipping one here flips it
+   there), and the last searches. */
+function drawStart() {
+  const mirror = (box, rows) => { box.textContent = ""; for (const row of rows) { const inp = row.querySelector('input[type="checkbox"]'), t = row.querySelector(".t"); if (!inp || !t) continue;
+      const name = [...t.childNodes].filter((n) => n.nodeType === 3 || (n.nodeType === 1 && n.tagName !== "SMALL")).map((n) => n.textContent).join("").trim(), sm = t.querySelector("small");
+      const d = el("div", "qs"), lab = el("label", "tg"), c = el("input"), sp = el("span", null, name); c.type = "checkbox"; c.checked = inp.checked; c.disabled = inp.disabled; if (sm) d.title = sm.textContent;
+      c.onchange = () => { if (inp.checked !== c.checked) inp.click(); setTimeout(() => { c.checked = inp.checked; }, 50); }; inp.addEventListener("change", () => { c.checked = inp.checked; }); lab.append(c, el("i")); d.append(sp, lab); box.appendChild(d); } };
+  mirror($("qEng"), [...document.querySelectorAll("#engSet .sw")]);
+  mirror($("qOpt"), ["oPages", "oLoose", "oSmall", "oAuto", "oClean", "oMirror", "oCrop", "oAi", "oLib", "oSave", "oClip", "oCtx"].filter((id) => id !== "oAi" || AGC.on()).map((id) => $(id) && $(id).closest(".sw")).filter((r) => r && !r.hidden && !(r.closest("#deskOnly") && $("deskOnly").hidden)));
+  const h = OPT.hist ? store.get("hist", []) : [], g = $("lastGrid"); g.textContent = ""; $("lastOff").hidden = !!OPT.hist; $("lastMsg").hidden = !OPT.hist || h.length > 0;
+  for (const x of h.slice(0, 8)) { const d = el("div", "lt"), im = el("img"); im.src = x.thumb || ""; im.alt = ""; d.appendChild(im);
+    d.appendChild(el("b", null, x.best ? fmtPx(x.best.w, x.best.h) : fmtPx(x.w, x.h))); d.appendChild(el("small", null, (x.best ? x.best.host + " · " : "nothing bigger · ") + new Date(x.at).toLocaleDateString()));
+    d.title = x.best ? "Opens the page of the biggest copy that was found" : ""; d.onclick = () => { if (x.best) openUrl(x.best.page || x.best.url); };
+    const rm = el("button", "x", "✕"); rm.type = "button"; rm.title = "Take it off the history"; rm.onclick = (e) => { e.stopPropagation(); store.set("hist", store.get("hist", []).filter((y) => y.at !== x.at)); drawStart(); drawHistory(); }; d.appendChild(rm);
+    g.appendChild(d); }
+}
+/* The Library: the copies you kept. Each one is saved into your folder like Save does, and listed here with where it
+   comes from. The list (with a small preview) stays on this device; folders are labels inside the app, the files stay
+   where they were saved. */
+const LIB_MAX = 400;
+let LIB = store.get("lib", []), LIBF = store.get("libf", []), libSel = "", libFolder = "", libQ = "";
+if (!Array.isArray(LIB)) LIB = []; if (!Array.isArray(LIBF)) LIBF = [];
+const libSave = () => { try { store.set("lib", LIB); store.set("libf", LIBF); return true; } catch (e) { return false; } };
+const inLib = (r) => LIB.some((x) => x.url === r.url);
+function smallThumb(src) { return new Promise((res) => { const im = new Image(); im.onload = () => { try { res(shrink(im, 260).toDataURL("image/jpeg", 0.8)); } catch (e) { res(src); } }; im.onerror = () => res(src); im.src = src; }); }
+async function keep(r, quiet) {
+  if (inLib(r)) { if (!quiet) { show("lib"); libSel = LIB.find((x) => x.url === r.url).id; drawLib(); } return; }
+  if (LIB.length >= LIB_MAX) throw new Error("The Library is full (" + LIB_MAX + " pictures). Remove some first.");
+  if (!r.saved) await saveResult(r, true);
+  if (!r.saved) return;
+  const run = RUN, m = run ? metaOf(run, r) : null, src = run ? sourceOf(run) : null, base = IN && IN.name ? IN.name.replace(/\.[a-z0-9]{2,5}$/i, "") : "";
+  const e = { id: "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at: Date.now(), name: (base && !/^pasted$/i.test(base) ? base : r.host + " " + r.w + " × " + r.h).slice(0, 80), thumb: await smallThumb(r.thumb), w: r.w, h: r.h, bytes: r.bytes, type: r.type || "", host: r.host, url: r.url, page: r.page || "",
+    t: (m && m.t) || 0, first: src ? { t: src.first.m.t, host: src.first.r.host, page: src.first.r.page || "" } : null, author: (src && src.author) || (m && m.author) || "", saved: r.saved, folder: libFolder && libFolder !== "*" ? libFolder : "", from: IN ? { w: IN.w, h: IN.h } : null };
+  LIB.unshift(e);
+  if (!libSave()) { LIB.shift(); throw new Error("Couldn't write the Library's list on this device."); }
+  if (!quiet) toast("Kept in the Library."); drawResults();
+}
+function drawLib() {
+  const T = window.tl || ((t, a, b) => t.replace("{1}", a).replace("{2}", b));
+  // folders
+  const fb = $("libFolders"); fb.textContent = "";
+  const frow = (key, label, n, edit) => { const d = el("div", "lf" + (libFolder === key ? " on" : "")); d.appendChild(el("span", null, label)); const right = el("small");
+    if (edit) { const rn = el("button", null, "✎"); rn.type = "button"; rn.title = "Rename this folder"; rn.onclick = (ev) => { ev.stopPropagation(); $("libNewRow").hidden = false; $("libNewName").value = key; $("libNewName").dataset.rename = key; $("libNewName").focus(); }; right.appendChild(rn);
+      const rm = el("button", null, "✕"); rm.type = "button"; rm.title = "Remove this folder (its pictures stay in the Library)"; rm.onclick = (ev) => { ev.stopPropagation(); LIBF = LIBF.filter((f) => f !== key); LIB.forEach((x) => { if (x.folder === key) x.folder = ""; }); if (libFolder === key) libFolder = ""; libSave(); drawLib(); }; right.appendChild(rm); }
+    right.appendChild(document.createTextNode(" " + n)); d.appendChild(right); d.onclick = () => { libFolder = key; drawLib(); }; fb.appendChild(d); };
+  frow("", "All", LIB.length); for (const f of LIBF) frow(f, f, LIB.filter((x) => x.folder === f).length, true);
+  if (LIBF.length) frow("*", "Not in a folder", LIB.filter((x) => !x.folder).length);
+  $("libCount").textContent = LIB.length === 1 ? T("1 picture · {1}", fmtSize(LIB[0].bytes || 0)) : T("{1} pictures · {2}", LIB.length, fmtSize(LIB.reduce((t, x) => t + (x.bytes || 0), 0)));
+  $("libOpenDir").hidden = !DESK;
+  // the wall
+  const q = libQ.trim().toLowerCase(), sort = $("libSort").value;
+  let L = LIB.filter((x) => (libFolder === "" || (libFolder === "*" ? !x.folder : x.folder === libFolder)) && (!q || (x.name + " " + x.host + " " + (x.folder || "") + " " + (x.author || "")).toLowerCase().indexOf(q) >= 0));
+  L = L.slice().sort(sort === "big" ? (a, b) => b.w * b.h - a.w * a.h : sort === "name" ? (a, b) => a.name.localeCompare(b.name) : sort === "site" ? (a, b) => a.host.localeCompare(b.host) || b.at - a.at : (a, b) => b.at - a.at);
+  const g = $("libGrid"); g.textContent = ""; $("libMsg").hidden = L.length > 0;
+  $("libMsg").textContent = LIB.length ? "Nothing matches." : "Nothing is kept yet. On a copy you like, press Keep in the Library: it is saved to your folder and listed here with where it comes from.";
+  for (const x of L) { const d = el("div", "lt" + (x.id === libSel ? " sel" : "")), im = el("img"); im.src = x.thumb; im.alt = ""; im.loading = "lazy"; d.appendChild(im); d.appendChild(el("b", null, x.name));
+    d.appendChild(el("small", null, fmtPx(x.w, x.h) + " · " + x.host)); d.onclick = () => { libSel = x.id; drawLib(); }; g.appendChild(d); }
+  // the picture you clicked
+  const x = LIB.find((y) => y.id === libSel), box = $("libDet"); box.textContent = "";
+  if (!x) { box.appendChild(el("div", "empty", "Click a picture to see where it comes from and what you can do with it.")); return; }
+  const pv = el("img", "pv"); pv.src = x.thumb; pv.alt = ""; pv.onclick = () => look({ url: x.url, thumb: x.thumb }); box.appendChild(pv);
+  box.appendChild(el("div", "nm", x.name));
+  const sb = el("div", "srcbox"), row = (k, v, url) => { const d = el("div", "sr"); d.appendChild(el("span", null, k)); const b = el("b", null, v); if (url) { const o = el("button", "link", "Open"); o.type = "button"; o.onclick = () => openUrl(url); b.appendChild(o); } d.appendChild(b); sb.appendChild(d); };
+  row("Size", fmtPx(x.w, x.h) + " · " + fmtSize(x.bytes) + (x.type ? " · " + x.type.toUpperCase() : ""));
+  row("Source", x.host, x.page || x.url);
+  row("Earliest post", x.first ? fmtDay(x.first.t) + " · " + x.first.host : "No page gave a date.", x.first && x.first.page);
+  row("Likely author", x.author ? "“" + x.author + "”" : "No page named one.");
+  if (x.from) row("Found from", "your " + fmtPx(x.from.w, x.from.h) + " copy · " + fmtDay(x.at));
+  if (x.saved && x.saved.path) row("File", x.saved.path);
+  box.appendChild(sb);
+  const nr = el("div", "row"), ni = el("input"); ni.type = "text"; ni.value = x.name; ni.maxLength = 80; ni.title = "The picture's name in the Library"; const nb = el("button", "ghost small", "Rename"); nb.type = "button"; nb.onclick = () => { const v = ni.value.trim(); if (v) { x.name = v; libSave(); drawLib(); } }; ni.onkeydown = (ev) => { if (ev.key === "Enter") nb.click(); }; nr.append(ni, nb); box.appendChild(nr);
+  if (LIBF.length) { const mr = el("div", "row"), sel = el("select"); for (const f of [""].concat(LIBF)) { const o = el("option", null, f || "Not in a folder"); o.value = f; sel.appendChild(o); } sel.value = x.folder || ""; sel.title = "Move to a folder"; sel.onchange = () => { x.folder = sel.value; libSave(); drawLib(); }; mr.appendChild(sel); box.appendChild(mr); }
+  const acts = el("div", "acts"), bt = (t, cls, fn) => { const b = el("button", cls, t); b.type = "button"; b.onclick = fn; acts.appendChild(b); };
+  if (x.saved && !x.saved.browser) { bt("Open", "", () => NATIVE.open(x.saved, "image/" + (x.type === "jpg" ? "jpeg" : x.type || "jpeg")));
+    if (DESK) bt("Show in folder", "ghost", () => NATIVE.show(x.saved)); if (PHONE && x.saved.uri) bt("Share", "ghost", () => NATIVE.share(x.saved, "image/*")); }
+  bt("Open the source page", "ghost", () => openUrl(x.page || x.url));
+  bt("Look for a bigger one", "ghost", guard(async () => { show("find"); await setInputFromLink(x.url); }));
+  bt("Remove", "ghost", () => { LIB = LIB.filter((y) => y.id !== x.id); libSel = ""; libSave(); drawLib(); toast("Taken off the Library. The file stays in your folder."); });
+  box.appendChild(acts);
+}
+$("libQ").oninput = () => { libQ = $("libQ").value; drawLib(); };
+$("libSort").value = store.get("libSort", "new"); $("libSort").onchange = () => { store.set("libSort", $("libSort").value); drawLib(); };
+$("libOpenDir").onclick = () => NATIVE.folder();
+$("libNew").onclick = () => { $("libNewRow").hidden = false; $("libNewName").value = ""; delete $("libNewName").dataset.rename; $("libNewName").focus(); };
+$("libNewOk").onclick = () => { const i = $("libNewName"), v = i.value.trim().slice(0, 40), old = i.dataset.rename; if (!v || v === "*") return;
+  if (old) { if (v !== old && LIBF.indexOf(v) < 0) { LIBF = LIBF.map((f) => (f === old ? v : f)); LIB.forEach((x) => { if (x.folder === old) x.folder = v; }); if (libFolder === old) libFolder = v; } }
+  else if (LIBF.indexOf(v) < 0) LIBF.push(v);
+  delete i.dataset.rename; $("libNewRow").hidden = true; libSave(); drawLib(); };
+$("libNewName").onkeydown = (e) => { if (e.key === "Enter") $("libNewOk").click(); if (e.key === "Escape") $("libNewRow").hidden = true; };
+/* A picture handed over by Windows (the right-click menu entry, or a picture dropped on the app's file). */
+async function takeHanded() {
+  if (!DESK || !window.native.handedFiles) return;
+  const L = await window.native.handedFiles(); if (!L || !L.length) return;
+  const fs = L.map((x) => new File([Uint8Array.from(atob(x.data), (c) => c.charCodeAt(0))], x.name, { type: x.type }));
+  show("find"); await qAdd(fs);
+}
+/* "Offer a search when I copy a picture" (off until switched on): the clipboard is looked at only when the app comes to
+   the front with no picture loaded; a picture there shows one line with two buttons. Nothing is searched by itself, and
+   "Not now" keeps quiet about that picture. */
+let clipSeen = "";
+async function clipCheck() {
+  const box = $("clipOffer");
+  if (!DESK || !OPT.clip || IN || $("tab-find").hidden) { box.hidden = true; return; }
+  let c = null; try { c = await window.native.clip(); } catch (e) {}
+  if (!c || !c.image) { box.hidden = true; return; }
+  const sig = c.image.length + ":" + c.image.slice(-80); if (sig === clipSeen) { box.hidden = true; return; }
+  const im = $("clipImg"); im.onload = () => { $("clipSize").textContent = fmtPx(im.naturalWidth, im.naturalHeight); }; im.src = c.image; box.hidden = false;
+  $("clipGo").onclick = guard(async () => { clipSeen = sig; box.hidden = true; await setInput(await (await fetch(c.image)).blob(), { name: "pasted.png" }); });
+  $("clipNo").onclick = () => { clipSeen = sig; box.hidden = true; };
+}
+addEventListener("focus", () => { clipCheck(); });
+$("oClip").checked = !!OPT.clip; $("oClip").onchange = () => { OPT.clip = $("oClip").checked; saveOpt(); clipCheck(); };
+$("deskOnly").hidden = !DESK;
+(async function () {
+  if (!DESK || !window.native.ctxMenu) { $("ctxRow").hidden = true; return; }
+  let st = { win: false }; try { st = await window.native.ctxMenu(); } catch (e) {}
+  if (!st.win) { $("ctxRow").hidden = true; return; }
+  $("oCtx").checked = !!st.on;
+  $("oCtx").onchange = guard(async () => {
+    const want = $("oCtx").checked;
+    if (want && !(await ask("This adds \"Find the biggest with aGoldenFinder\" to the menu you get when you right-click a picture file. To do that it writes one entry to your own user's part of the Windows registry, with Windows' own reg.exe. Switching it off removes it. Add it?", "Add it", "Cancel"))) { $("oCtx").checked = false; $("oCtx").dispatchEvent(new Event("change-shown")); drawStart(); return; }
+    const r = await window.native.ctxMenu(want); $("oCtx").checked = !!r.on; drawStart();
+    toast(want ? (r.on ? "Added to the right-click menu of pictures." : "Windows refused the registry entry: nothing was added.") : "Removed from the right-click menu.", want && !r.on, 6000);
+  });
+  drawStart();
+})();
+if (DESK && window.native.onOpenFile) window.native.onOpenFile(() => guard(takeHanded)());
 function look(r) { const im = $("look").firstChild; im.referrerPolicy = "no-referrer"; im.onerror = () => { im.onerror = null; im.src = r.thumb; }; im.src = r.url; $("look").hidden = false; }
 $("look").onclick = () => { $("look").hidden = true; $("look").firstChild.src = ""; };
 function drawHistory() {
@@ -569,10 +887,10 @@ function drawHistory() {
 
 /* ---------------------------------------------------------------- wiring */
 const guard = (fn) => async (...a) => { try { await fn(...a); } catch (e) { $("toast").hidden = true; toast(plain(e), true, 6000); } };
-function show(tab) { for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === tab); for (const t of ["find", "hist", "set"]) $("tab-" + t).hidden = t !== tab; if (tab === "hist") drawHistory(); }
+function show(tab) { for (const b of $("tabs").children) b.classList.toggle("on", b.dataset.tab === tab); for (const t of ["find", "lib", "hist", "set"]) $("tab-" + t).hidden = t !== tab; if (tab === "hist") drawHistory(); if (tab === "lib") drawLib(); }
 $("tabs").onclick = (e) => { const b = e.target.closest("button[data-tab]"); if (b) show(b.dataset.tab); };
 $("bPick").onclick = () => $("pick").click();
-$("pick").onchange = guard(async () => { const f = $("pick").files[0]; $("pick").value = ""; if (f) await setInput(f, { name: f.name }); });
+$("pick").onchange = guard(async () => { const fs = [...$("pick").files]; $("pick").value = ""; if (fs.length) await qAdd(fs); });
 $("bLink").onclick = guard(() => setInputFromLink($("link").value));
 $("link").onkeydown = (e) => { if (e.key === "Enter") $("bLink").click(); };
 $("bPaste").onclick = guard(async () => {
@@ -592,17 +910,21 @@ document.addEventListener("dragover", () => $("drop").classList.add("over"));
 document.addEventListener("dragleave", (e) => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
 document.addEventListener("drop", guard(async (e) => {
   $("drop").classList.remove("over"); show("find");
-  const f = [...(e.dataTransfer.files || [])].find((x) => x.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(x.name));
-  if (f) return setInput(f, { name: f.name });
-  const u = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain"); if (u) return setInputFromLink(u);
+  const u0 = e.dataTransfer.getData("text/uri-list") || e.dataTransfer.getData("text/plain");      // read now: after a wait the drop's data is gone
+  const fs = (await droppedFiles(e.dataTransfer)).filter((x) => (x.type || "").startsWith("image/") || /\.(jpe?g|png|webp|gif|avif|bmp)$/i.test(x.name));
+  if (fs.length) return qAdd(fs);
+  if (u0) return setInputFromLink(u0);
 }));
 $("bGo").onclick = guard(async () => startSearch());
 $("bStop").onclick = () => { stopSearch(); drawInput(); };
-$("bNew").onclick = () => { stopSearch(); IN = null; RUN = null; if (DESK) window.native.engineClose(); drawInput(); drawResultsNow(); $("link").value = ""; };
+$("bNew").onclick = () => { stopSearch(); Q = []; QC = null; IN = null; RUN = null; if (DESK) window.native.engineClose(); drawInput(); drawResultsNow(); $("link").value = ""; };
 $("oMirror").checked = !!OPT.mirror; $("oMirror").onchange = () => { OPT.mirror = $("oMirror").checked; saveOpt(); };
 $("oCrop").checked = !!OPT.crop; $("oCrop").onchange = () => { OPT.crop = $("oCrop").checked; saveOpt(); };
 drawHidden();
 $("histClear").onclick = () => { store.set("hist", []); drawHistory(); };
+$("lastOn").onclick = () => { show("set"); $("oHist").scrollIntoView({ block: "center" }); };
+$("srcImg").onclick = () => { if (IN) look({ url: IN.blobUrl, thumb: IN.thumb }); };
+if (!/Android/i.test(navigator.userAgent)) document.body.classList.add("fnD");
 $("histOn").onclick = () => { show("set"); $("oHist").scrollIntoView({ block: "center" }); };
 // a yes/no question in the app's own look
 function ask(text, yes, no) { return new Promise((res) => { $("askT").textContent = text; $("askYes").textContent = yes; $("askNo").textContent = no; $("ask").hidden = false;
@@ -614,14 +936,19 @@ $("oHist").onchange = async () => {
     const n = store.get("hist", []).length;
     if (await ask("History is off now. Delete the " + n + " picture" + (n === 1 ? "" : "s") + " already kept in it?", "Delete them", "Keep them")) { store.set("hist", []); toast("History deleted."); }
   }
-  drawHistory();
+  drawHistory(); drawStart();
 };
 $("bFolder").onclick = () => NATIVE.folder();
 $("folderRow").hidden = !DESK;
 $("saveHint").textContent = DESK ? "Into the folder in Settings → Where files are saved." : "Into Download/aGoldenFinder.";
 // the real folder (Settings → Where files are saved), once the app says it
 if (DESK && window.trayOpt) window.trayOpt({ __x: "folder", v: "get" }).then((r) => { if (r && r.dir) $("saveHint").textContent = "Into " + r.dir + " (or another folder: Settings → Where files are saved)."; }, () => {});
-for (const [id, k] of [["oPages", "pages"], ["oLoose", "loose"], ["oSmall", "small"], ["oAuto", "auto"], ["oSave", "save"]]) { $(id).checked = !!OPT[k]; $(id).onchange = () => { OPT[k] = $(id).checked; saveOpt(); }; }
+/* Settings → AI/Internet: who answers ✨, and the Internet switch (the same card in every app) */
+AGC.mount($("agcBox"));
+AGC.aiUses(["✨ AI's guess: the AI says what your picture is and where it comes from, and its words are searched too"]);
+AGC.netUses(["Every search: your picture goes to the search engines you switched on", "Downloading the copies and the pages they sit on, to compare them with yours", "A picture given as a link", "Looking for a bigger copy from the Library"]);
+window.addEventListener("agclaude-change", () => { try { drawStart(); } catch (e) {} });
+for (const [id, k] of [["oPages", "pages"], ["oLoose", "loose"], ["oSmall", "small"], ["oAuto", "auto"], ["oClean", "clean"], ["oLib", "lib"], ["oSave", "save"], ["oAi", "ai"]]) { $(id).checked = !!OPT[k]; $(id).onchange = () => { OPT[k] = $(id).checked; saveOpt(); if (k === "clean" && RUN) drawResultsNow(); }; }
 (function () {
   const box = $("engSet");
   for (const e of ENGINES) {
@@ -631,12 +958,12 @@ for (const [id, k] of [["oPages", "pages"], ["oLoose", "loose"], ["oSmall", "sma
   const d = $("depth"), paint = () => { d.textContent = ""; for (const k of Object.keys(DEPTH)) { const b = el("button", OPT.depth === k ? "on" : "", DEPTH[k].label); b.type = "button"; b.onclick = () => { OPT.depth = k; saveOpt(); paint(); }; d.appendChild(b); } const L = DEPTH[OPT.depth] || DEPTH.normal; $("depthHint").textContent = "Checks up to " + L.imgs + " pictures and opens up to " + L.pages + " pages. Deeper takes longer."; };
   paint();
 })();
-window.__agBack = () => { if (!$("look").hidden) { $("look").click(); return true; } return false; };
+window.__agBack = () => { if (!$("cmpO").hidden) { $("cmpX").click(); return true; } if (!$("look").hidden) { $("look").click(); return true; } return false; };
 window.__sharedText = (t) => { show("find"); guard(() => setInputFromLink(t))(); };
 (async function () {
   initUpdates();
   const shared = guard(async () => { const fs = await takeSharedFiles(); const f = fs.find((x) => (x.type || "").startsWith("image/")); if (f) { show("find"); await setInput(f, { name: f.name }); } });
   window.__sharedArrived = shared; shared();
-  drawHistory();
+  drawHistory(); drawStart(); guard(takeHanded)(); clipCheck();
 
 })();

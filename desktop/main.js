@@ -4,6 +4,7 @@ require("./self").clean();
 const { app, BrowserWindow, ipcMain, net, shell, nativeImage } = require("electron");
 require("electron").app.on("session-created", (s) => { try { s.setSpellCheckerEnabled(false); s.setSpellCheckerLanguages([]); } catch (e) {} });   // no spelling dictionary downloaded from Google when the app opens
 require("./home").setup();      // everything in C:\Users\<you>\aGolden\<app> (Settings, Files, bin), wherever the .exe is; the old settings folder is moved there once
+require("./backup").setup();      // Backup: the save icon next to Settings (kit backup.js)
 const clipboard = require("./clip");      // the clipboard the same way on every Electron version (await it)
 
 // Ctrl + / Ctrl - / Ctrl 0 change the text size (each aGolden page handles it), instead of Electron's own zoom
@@ -28,8 +29,38 @@ const EXE_NAME = process.platform === "linux" ? "aGoldenFinder.AppImage" : "aGol
 let exeAssetUrl = null;
 let win = null;
 
-if (!require("./single").claim(app, "aGoldenFinder")) return;      // one copy at a time: a second one offers to show or force-close the open one
-app.on("second-instance", () => { if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });      // also brings it back from the tray
+/* A picture handed to the app when it starts ("Find the biggest with aGoldenFinder" in Windows' right-click menu, or a
+   picture dropped on the app's file): its path is kept here and the page asks for it. Only a picture file that really
+   exists counts, and the page can only read the paths handed over this way. */
+const PIC = /\.(jpe?g|png|webp|gif|avif|bmp)$/i;
+const picArg = (argv) => (argv || []).slice(1).find((a) => typeof a === "string" && !a.startsWith("-") && PIC.test(a) && (() => { try { return fs.statSync(a).isFile(); } catch { return false; } })()) || "";
+const handed = [], allowed = new Set();
+function hand(p) { if (!p) return; allowed.add(p); handed.push(p); if (win && !win.isDestroyed()) win.webContents.send("open-file"); }
+const firstPic = picArg(process.argv);
+if (!require("./single").claim(app, "aGoldenFinder", { quiet: !!firstPic })) return;      // one copy at a time: a second one offers to show or force-close the open one (with a picture to hand over it just hands it over and leaves)
+hand(firstPic);
+app.on("second-instance", (_e, argv) => { hand(picArg(argv)); if (win) { if (win.isMinimized()) win.restore(); win.show(); win.focus(); } });      // also brings it back from the tray
+ipcMain.handle("handed-files", () => handed.splice(0).map((p) => { try { const st = fs.statSync(p); if (!allowed.has(p) || st.size > 80e6) return null; const ext = path.extname(p).slice(1).toLowerCase().replace("jpg", "jpeg"); return { name: path.basename(p), type: "image/" + ext, data: fs.readFileSync(p).toString("base64") }; } catch { return null; } }).filter(Boolean));
+
+/* "Find the biggest with aGoldenFinder" in the right-click menu of pictures (Windows; off until you switch it on in
+   Settings, after a pop-up that says what it does). It is one entry in your own user's part of the registry
+   (HKCU\Software\Classes\SystemFileAssociations\image\shell\aGoldenFinder), written and removed with Windows' own
+   reg.exe; nothing else is touched. Uninstalling the app from Settings removes it too. */
+const CTX_KEY = "HKCU\\Software\\Classes\\SystemFileAssociations\\image\\shell\\aGoldenFinder";
+const exeFile = () => { try { return require("./self").file() || process.execPath; } catch { return process.execPath; } };
+const reg = (args) => new Promise((res) => { if (process.platform !== "win32") return res({ ok: false, out: "" }); try { require("child_process").execFile("reg.exe", args, { windowsHide: true }, (err, out) => res({ ok: !err, out: String(out || "") })); } catch { res({ ok: false, out: "" }); } });
+async function ctxState() { const r = await reg(["query", CTX_KEY + "\\command", "/ve"]); return { on: r.ok, here: r.ok && r.out.toLowerCase().includes(exeFile().toLowerCase()) }; }
+async function ctxSet(on) {
+  if (process.platform !== "win32") return { ok: false, on: false };
+  if (!on) { await reg(["delete", CTX_KEY, "/f"]); return { ok: true, on: false }; }
+  const exe = exeFile();
+  const a = await reg(["add", CTX_KEY, "/ve", "/d", "Find the biggest with aGoldenFinder", "/f"]), b = await reg(["add", CTX_KEY, "/v", "Icon", "/d", exe, "/f"]), c = await reg(["add", CTX_KEY + "\\command", "/ve", "/d", '"' + exe + '" "%1"', "/f"]);
+  return { ok: a.ok && b.ok && c.ok, on: a.ok && c.ok };
+}
+ipcMain.handle("ctx-menu", async (_e, v) => { if (process.platform !== "win32") return { ok: false, on: false, win: false }; if (v === true || v === false) { const r = await ctxSet(v); return Object.assign({ win: true }, r); } const s = await ctxState(); return { ok: true, on: s.on, win: true }; });
+// the app's file was moved (its folder changed): the menu entry follows it
+app.whenReady().then(async () => { try { const s = await ctxState(); if (s.on && !s.here) await ctxSet(true); } catch {} });
+try { require("./danger").onGone(() => { try { require("child_process").execFileSync("reg.exe", ["delete", CTX_KEY, "/f"], { windowsHide: true, stdio: "ignore" }); } catch {} }); } catch {}
 
 function createWindow() {
   win = new BrowserWindow({
@@ -53,8 +84,9 @@ ipcMain.handle("app-version", () => app.getVersion());
 /* ---- grab: fetch a web address for the page (candidate pictures and the pages that hold them), with a size cap.
    Never this PC or the home network: only public http(s) addresses. */
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36";
-const PRIVATE_HOST = /^(localhost|.*\.local|.*\.lan|.*\.internal|0\.0\.0\.0|127\.|10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|\[?::1\]?$|\[?f[cd][0-9a-f]{2}:)/i;
-function publicUrl(u) { try { const x = new URL(u); return /^https?:$/.test(x.protocol) && !PRIVATE_HOST.test(x.hostname) && x.hostname.includes("."); } catch { return false; } }
+// (12-17 sweep) the name is looked up and every address checked, and redirects are followed by hand, each hop checked (netguard.js)
+const netguard = require("./netguard");
+const publicUrl = netguard.urlShape;
 ipcMain.handle("grab", async (_e, url, opts) => {
   opts = opts || {};
   if (!publicUrl(url)) return { ok: false, error: "bad-url" };
@@ -63,16 +95,17 @@ ipcMain.handle("grab", async (_e, url, opts) => {
   try {
     const headers = { "User-Agent": UA, Accept: opts.accept || "image/avif,image/webp,image/apng,image/*,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9" };
     if (opts.referer && publicUrl(opts.referer)) headers.Referer = opts.referer;
-    const res = await net.fetch(url, { headers, signal: ctl.signal, redirect: "follow", credentials: "omit" });
-    if (!publicUrl(res.url || url)) return { ok: false, error: "bad-url" };
+    const got0 = await netguard.safeFetch(url, { headers, signal: ctl.signal, credentials: "omit" });
+    if (got0.error) return { ok: false, error: got0.error === "bad-url" ? "bad-url" : "network" };
+    const res = got0.res; url = got0.url;
     const type = (res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-    if (!res.ok) return { ok: false, status: res.status, type, url: res.url };
+    if (!res.ok) return { ok: false, status: res.status, type, url };
     const len = Number(res.headers.get("content-length")) || 0;
-    if (len > max && !opts.cut) return { ok: false, error: "too-big", status: res.status, type, url: res.url, size: len };
+    if (len > max && !opts.cut) return { ok: false, error: "too-big", status: res.status, type, url, size: len };
     const reader = res.body.getReader(), parts = []; let got = 0, cut = false;
     for (;;) { const { done, value } = await reader.read(); if (done) break; got += value.length; parts.push(Buffer.from(value)); if (got > max) { cut = true; try { await reader.cancel(); } catch {} break; } }
-    if (cut && !opts.cut) return { ok: false, error: "too-big", status: res.status, type, url: res.url, size: got };
-    return { ok: true, status: res.status, type, url: res.url, data: Buffer.concat(parts) };
+    if (cut && !opts.cut) return { ok: false, error: "too-big", status: res.status, type, url, size: got };
+    return { ok: true, status: res.status, type, url, data: Buffer.concat(parts) };
   } catch (e) { return { ok: false, error: ctl.signal.aborted ? "timeout" : "network" }; }
   finally { clearTimeout(timer); }
 });
@@ -110,8 +143,8 @@ ipcMain.handle("engine-search", async (_e, id, job) => {
   const onFail = (_ev, code, desc, _url, main) => { if (main && code !== -3) failed = desc || String(code); };
   wc.on("did-navigate", onNav); wc.on("did-fail-load", onFail);
   try {
-    if (job.url) { if (!publicUrl(job.url)) return { ok: false, error: "bad-url" }; await wc.loadURL(job.url).catch(() => {}); }
-    else if (job.post && publicUrl(job.post.action)) {
+    if (job.url) { if (!(await netguard.publicUrlChecked(job.url))) return { ok: false, error: "bad-url" }; await wc.loadURL(job.url).catch(() => {}); }
+    else if (job.post && (await netguard.publicUrlChecked(job.post.action))) {
       await wc.loadURL("about:blank").catch(() => {});
       const P = job.post;
       await wc.executeJavaScript(POST + "(" + JSON.stringify({ action: P.action, fields: P.fields || {}, fileField: P.fileField || "", name: P.name || "image.jpg", mime: P.mime || "image/jpeg", b64: String(P.b64 || "") }) + ")", true).catch(() => {});
@@ -191,8 +224,15 @@ ipcMain.handle("save-url", async (e, id, url, name) => {
     return { ok: false, error: "Couldn't download it (" + (err.message || err) + ")." };
   }
 });
-ipcMain.handle("open-path", (_e, p) => (typeof p === "string" && p.startsWith(saveDir()) ? shell.openPath(p) : null));
-ipcMain.handle("show-path", (_e, p) => { if (typeof p === "string" && p.startsWith(saveDir())) shell.showItemInFolder(p); });
+// (12-17 sweep) only files inside the save folder: "starts with" let "..\\" past, so the path is resolved and compared
+function insideDir(dir, p) {
+  if (typeof p !== "string" || !p || p.includes("\0") || !dir) return false;
+  const win = process.platform === "win32", fix = (x) => (win ? path.resolve(x).toLowerCase() : path.resolve(x));
+  const rel = path.relative(fix(dir), fix(p));
+  return rel === "" || (rel !== ".." && !rel.startsWith(".." + path.sep) && !path.isAbsolute(rel));
+}
+ipcMain.handle("open-path", (_e, p) => (insideDir(saveDir(), p) ? shell.openPath(path.resolve(p)) : null));
+ipcMain.handle("show-path", (_e, p) => { if (insideDir(saveDir(), p)) shell.showItemInFolder(path.resolve(p)); });
 ipcMain.handle("open-folder", () => { fs.mkdirSync(saveDir(), { recursive: true }); return shell.openPath(saveDir()); });
 
 /* ---- updates from the GitHub release */
@@ -231,6 +271,10 @@ ipcMain.handle("update-install", async (e) => {
       if (total) { const pct = Math.floor((done * 100) / total); if (pct !== last) { last = pct; e.sender.send("update-progress", pct); } }
     }
     await new Promise((r, j) => out.end((err) => (err ? j(err) : r())));
+    // the whole program or nothing (12-17 sweep): a dropped connection must never copy a cut-off file over the app
+    { let sz = -1, mz = ""; try { sz = fs.statSync(tmp).size; const fd = fs.openSync(tmp, "r"), b = Buffer.alloc(2); fs.readSync(fd, b, 0, 2, 0); fs.closeSync(fd); mz = b.toString("latin1"); } catch {}
+      if (sz <= 0 || (total && sz !== total) || mz !== (process.platform === "linux" ? "\x7fE" : "MZ")) { try { fs.rmSync(tmp, { force: true }); } catch {} return { ok: false, error: "incomplete" }; } }
+    if (/[%^&|<>!"]/.test(target) || /[%^&|<>!"]/.test(os.tmpdir())) return { ok: false, error: "odd-path" };      // these break the update script
     if (process.platform === "linux") {           // a new file next to the AppImage, renamed over it, then started
       const next = target + ".new"; fs.copyFileSync(tmp, next); fs.chmodSync(next, 0o755); fs.renameSync(next, target); try { fs.unlinkSync(tmp); } catch {}
       spawn(target, [], { detached: true, stdio: "ignore" }).unref(); setTimeout(() => app.quit(), 300); return { ok: true };
