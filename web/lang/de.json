@@ -150,7 +150,6 @@
  "Find its biggest copy": "Sein größtes Duplikat finden",
  "Not now": "Nicht jetzt",
  "AI/Internet": "KI/Internet",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "In dieser App eingerichtet. KI: Wer antwortet ✨ KIs Vermutung; Aus blendet es aus und es wird nie etwas an eine KI gesendet. Internet: aus (es fragt zuerst und listet auf, was stoppt), nichts in dieser App geht von selbst online.",
  "✨ AI's guess": "✨ KIs Vermutung",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "Die oben gewählte KI betrachtet Ihr Bild, sagt, was es ist und woher es kommt, und ihre Worte werden auch bei Bing Images gesucht: Das findet oft das Original. Eine kleine Kopie Ihres Bildes wird mit der Anfrage gesendet.",
  "Text": "Text",
@@ -285,5 +284,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "Die Kopien und die Seiten, auf denen sie sich befinden, werden heruntergeladen, um sie mit Ihrem zu vergleichen",
  "A picture given as a link": "Ein Bild, das als Verbindung angegeben wurde",
  "Looking for a bigger copy from the Library": "Suche nach einer größeren Kopie aus der Bibliothek",
- "Into Documents/aGoldenFinder.": "Nach Dokumente/aGoldenFinder."
+ "Into Documents/aGoldenFinder.": "Nach Dokumente/aGoldenFinder.",
+ "Choose it, paste it, or paste a link to it or to its post.": "Wählen Sie es aus, fügen Sie es ein oder fügen Sie einen Link zu ihm oder zu seinem Beitrag ein.",
+ "Tap a picture to see where it comes from and what you can do with it.": "Tippen Sie auf ein Bild, um zu sehen, woher es kommt und was Sie damit tun können."
 }

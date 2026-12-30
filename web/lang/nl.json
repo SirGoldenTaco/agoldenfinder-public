@@ -150,7 +150,6 @@
  "Find its biggest copy": "Zoek de grootste kopie",
  "Not now": "Niet nu",
  "AI/Internet": "AI/Internet",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "Ingesteld in deze app. AI: wie antwoordt ✨ AI's schatting; Uit verbergt het en er wordt nooit iets naar een AI gestuurd. Internet: uit (het vraagt eerst en noemt wat het stopt), niets in deze app gaat vanzelf online.",
  "✨ AI's guess": "✨ AI's schatting",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "De hierboven gekozen AI kijkt naar je afbeelding, zegt wat het is en waar het vandaan komt, en zijn woorden worden ook op Bing Images gezocht: dat vindt vaak het origineel. Een kleine kopie van je afbeelding wordt met het verzoek verzonden.",
  "Text": "Tekst",
@@ -285,5 +284,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "De kopieën en de pagina's waarop ze staan downloaden om ze met de jouwe te vergelijken",
  "A picture given as a link": "Een afbeelding die als link is gegeven",
  "Looking for a bigger copy from the Library": "Op zoek naar een grotere kopie uit de bibliotheek",
- "Into Documents/aGoldenFinder.": "Naar Documenten/aGoldenFinder."
+ "Into Documents/aGoldenFinder.": "Naar Documenten/aGoldenFinder.",
+ "Choose it, paste it, or paste a link to it or to its post.": "Kies hem, plak hem, of plak een link ernaar of naar het bericht.",
+ "Tap a picture to see where it comes from and what you can do with it.": "Tik op een afbeelding om te zien waar die vandaan komt en wat je ermee kunt doen."
 }

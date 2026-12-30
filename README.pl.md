@@ -1,5 +1,7 @@
-<!-- source-sha256: fa03c29ee3bd98b288bc841f3045b6e301fe739e130e0f1c3475cfc0e3a84723 -->
+<!-- source-sha256: 4cd035b524799c4bc7bc8850a3f9ac08f5374ed52092bd68cc030ec2794b3a93 -->
 > Ta strona została przetłumaczona maszynowo i może zawierać błędy. Wersją odniesienia jest strona po angielsku: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenFinder" width="100%"></p>
 
 # aGoldenFinder
 
@@ -59,7 +61,7 @@ Aby wyszukiwać, należy włączyć dwie rzeczy: **Ustawienia → AI/Internet �
 - **Szczere odpowiedzi:** jeśli silnik odmówi wyszukiwania, poprosi o kontrolę robota lub będzie niedostępny, aplikacja to powie (na przykład *„TinEye odmówił wyszukiwania (błąd 405)”*), nigdy „nic nie znaleziono”.
 - **Historia (opcjonalnie, wyłączona):** *Zachowaj historię wyszukiwań*: ostatnie 25 obrazów, które wyszukałeś, wraz z największą znalezioną kopią, tylko na tym urządzeniu. Wyłączone: nic nie jest przechowywane po wyszukiwaniu. Wyłączenie pyta, czy usunąć to, co już zostało zachowane.
 - **Aktualizacje:** *Sprawdź aktualizacje* (przycisk u góry) otwiera ekran z każdym krokiem; to, co dzieje się teraz, pozostaje u góry. Pobieranie aktualizacji, które jest przerwane, nie jest programem lub nie mieści się na pełnym dysku, jest odrzucane i mówi dlaczego. *Sprawdzaj aktualizacje przy uruchomieniu aplikacji* i *Instaluj od razu, gdy naciśniesz Sprawdź aktualizacje* (Ustawienia → Aktualizacje) są opcjonalne (wyłączone).
-- **Twój wygląd:** motywy Jasny, Ciemny i AMOLED, rozmiar tekstu, opcje zasobnika i *Uruchamiaj z Windows* (Linux: *Uruchamiaj, gdy się zaloguję*), wszystkie wyłączone. Na Linux ikona zasobnika wymaga wsparcia AppIndicator (na GNOME, rozszerzenie). Zakładki (Szukaj, Biblioteka, Historia) znajdują się w górnym wierszu obok nazwy, Ustawienia po prawej. Rozmiar tekstu to rzeczywisty zoom okna: przy 150% lub 200% górny wiersz pozostaje jednym wierszem (własne elementy aplikacji skracają się najpierw, a następnie Sprawdź aktualizacje i Ustawienia stają się ikonami), a okna wyskakujące i komunikaty pozostają wewnątrz okna.
+- **Twój wygląd:** motywy Jasny, Ciemny i AMOLED, rozmiar tekstu, ruch, opcje zasobnika i *Uruchamiaj z Windows* (Linux: *Uruchamiaj, gdy się zaloguję*), wszystkie wyłączone. Na Linux ikona zasobnika wymaga wsparcia AppIndicator (na GNOME, rozszerzenie). Zakładki (Szukaj, Biblioteka, Historia) znajdują się w górnym wierszu obok nazwy, Ustawienia po prawej. Rozmiar tekstu to rzeczywisty zoom okna: przy 150% lub 200% górny wiersz pozostaje jednym wierszem (własne elementy aplikacji skracają się najpierw, a następnie Sprawdź aktualizacje i Ustawienia stają się ikonami), a okna wyskakujące i komunikaty pozostają wewnątrz okna.
 - **Ekrany dotykowe:** przesuwaj w lewo lub w prawo, aby zmieniać zakładki.
 
 **Wszystko zaczyna się w stanie wyłączonym.** Każda wyszukiwarka i każdy przełącznik w Ustawieniach jest wyłączony przy pierwszym otwarciu aplikacji, **Internet** (Ustawienia → AI/Internet) jest wyłączony, a **Kto odpowiada ✨** ustawione jest na **Wyłączone**, a aplikacja nie łączy się z internetem, dopóki nie włączysz Internetu i nie rozpoczniesz wyszukiwania, lub nie naciśniesz *Sprawdź aktualizacje*. Motyw podąża za ustawieniem jasnego / ciemnego trybu urządzenia, dopóki nie wybierzesz własnego.
@@ -207,7 +209,7 @@ najpierw go wyłącz (albo usuń jego plik w `~/.config/autostart`).
 - Windows 10 / 11 (64-bit) i Linux (64-bit). Brak wersji na Androida.
 - Silniki wyszukiwania mają własne warunki korzystania; aplikacja otwiera ich zwykłe strony internetowe, w ten sam sposób, w jaki byś to zrobił. Ich strony mogą się zmieniać, co może uniemożliwić działanie jednego z nich do czasu aktualizacji aplikacji; aplikacja informuje o tym.
 - Projekt hobbystyczny, dostarczany „jaki jest”, bez gwarancji.
-- Znalazłeś błąd? [Otwórz zgłoszenie](../../issues/new/choose) (nie umieszczaj w nim danych osobowych). Problem bezpieczeństwa? Zobacz [SECURITY.md](.github/SECURITY.md).
+- Znalazłeś błąd? [Otwórz zgłoszenie](../../issues/new/choose) (nie umieszczaj w nim danych osobowych). Problem bezpieczeństwa? Zobacz [SECURITY.md](.github/SECURITY.md). W aplikacji: **Ustawienia → Zaproponuj pomysł lub zgłoś błąd** (otwiera tę stronę; sama aplikacja niczego nie wysyła).
 
 ## Co się zmieniło
 

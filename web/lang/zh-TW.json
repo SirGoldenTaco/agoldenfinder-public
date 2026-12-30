@@ -150,7 +150,6 @@
  "Find its biggest copy": "尋找其最大副本",
  "Not now": "稍後",
  "AI/Internet": "AI/網際網路",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "在此應用程式中設定。AI：誰回應 ✨ AI 的猜測；關閉會隱藏它，且永遠不會將任何內容發送給 AI。網路：關閉（它會先詢問並列出阻止項目），此應用程式中的任何內容都不會自動連線到網路。",
  "✨ AI's guess": "✨ AI 的猜測",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "上方選擇的 AI 會查看您的圖片，說明它是什么以及來源，並將其描述詞在 Bing 圖片中搜尋：這通常能找到原始圖片。請求中會發送您圖片的一個小副本。",
  "Text": "文字",
@@ -285,5 +284,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "下載副本及其所在頁面，以與您的圖片進行比較",
  "A picture given as a link": "以連結形式提供的圖片",
  "Looking for a bigger copy from the Library": "從歷史紀錄中尋找更大的副本",
- "Into Documents/aGoldenFinder.": "到 Documents/aGoldenFinder。"
+ "Into Documents/aGoldenFinder.": "到 Documents/aGoldenFinder。",
+ "Choose it, paste it, or paste a link to it or to its post.": "選擇它、貼上它，或貼上它或其貼文的連結。",
+ "Tap a picture to see where it comes from and what you can do with it.": "點按一張圖片，查看它的來源以及可以對它做什麼。"
 }

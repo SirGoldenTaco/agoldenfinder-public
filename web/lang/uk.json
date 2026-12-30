@@ -150,7 +150,6 @@
  "Find its biggest copy": "Знайти найбільшу копію",
  "Not now": "Не зараз",
  "AI/Internet": "ШІ/Інтернет",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "Налаштовано в цій програмі. ШІ: хто відповідає ✨ Припущення ШІ; Вимкнено приховує його, і ніколи нічого не надсилається ШІ. Інтернет: вимкнено (спочатку запитує та перелічує, що перешкоджає), нічого в цій програмі не виходить в Інтернет самостійно.",
  "✨ AI's guess": "✨ Припущення ШІ",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "ШІ, обраний вище, дивиться на ваше зображення, каже, що це та звідки воно, і його слова також шукаються в Bing Images: це часто знаходить оригінал. Невелика копія вашого зображення надсилається разом із запитом.",
  "Text": "Текст",
@@ -285,5 +284,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "Завантаження копій та сторінок, на яких вони розміщені, щоб порівняти їх із вашим",
  "A picture given as a link": "Зображення, надане як посилання",
  "Looking for a bigger copy from the Library": "Пошук більшої копії з бібліотеки",
- "Into Documents/aGoldenFinder.": "У Документи/aGoldenFinder."
+ "Into Documents/aGoldenFinder.": "У Документи/aGoldenFinder.",
+ "Choose it, paste it, or paste a link to it or to its post.": "Виберіть його, вставте його або вставте посилання на нього чи на його допис.",
+ "Tap a picture to see where it comes from and what you can do with it.": "Торкніться зображення, щоб побачити, звідки воно і що з ним можна зробити."
 }

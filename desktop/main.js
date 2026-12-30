@@ -1,7 +1,7 @@
 // this app's own portable/AppImage settings: kept (checked) in self.js, removed from the environment so nothing it
 // starts (apps it opens, tools, games) takes this app's file for its own
 require("./self").clean();
-const { app, BrowserWindow, ipcMain, net, shell, nativeImage } = require("electron");
+const { app, BrowserWindow, ipcMain, net, shell } = require("electron");
 require("electron").app.on("session-created", (s) => { try { s.setSpellCheckerEnabled(false); s.setSpellCheckerLanguages([]); } catch (e) {} });   // no spelling dictionary downloaded from Google when the app opens
 require("./home").setup();      // everything in C:\Users\<you>\aGolden\<app> (Settings, Files, bin), wherever the .exe is; the old settings folder is moved there once
 require("./backup").setup();      // Backup: the save icon next to Settings (kit backup.js)
@@ -63,7 +63,7 @@ app.whenReady().then(async () => { try { const s = await ctxState(); if (s.on &&
 try { require("./danger").onGone(() => { try { require("child_process").execFileSync("reg.exe", ["delete", CTX_KEY, "/f"], { windowsHide: true, stdio: "ignore" }); } catch {} }); } catch {}
 
 function createWindow() {
-  win = new BrowserWindow({
+  win = new BrowserWindow({ ...require("./frame").opts(),
     width: 1280, height: 960, minWidth: 380, minHeight: 500, title: APP, autoHideMenuBar: true, backgroundColor: "#14161a",
     icon: path.join(__dirname, "icon.png"),
     webPreferences: { preload: path.join(__dirname, "preload.js"), contextIsolation: true, nodeIntegration: false, sandbox: true },
@@ -185,7 +185,6 @@ ipcMain.handle("save-data", async (_e, dataUrl, name) => {
     return { ok: true, path: target, name: path.basename(target) };
   } catch (e) { return { ok: false, error: String(e.message || e) }; }
 });
-ipcMain.handle("copy-image", async (_e, dataUrl) => { try { await clipboard.writeImage(nativeImage.createFromDataURL(String(dataUrl))); return true; } catch { return false; } });
 ipcMain.handle("copy-text", (_e, t) => { try { clipboard.writeText(String(t)); return true; } catch { return false; } });
 
 /* ---- saving results: Downloads\<App>\name (never over an existing file) */
@@ -242,7 +241,7 @@ ipcMain.handle("update-check", async () => {
   const current = app.getVersion(), page = RELEASES;
   // the newest version from where the release page's address points (not counted against GitHub's hourly limit)
   try {
-    const res = await fetch(page, { redirect: "manual", headers: { "User-Agent": APP } });
+    const res = await fetch(page, { redirect: "manual", headers: { "User-Agent": "aGoldenFinder" } });
     if (res.status === 429) return { ok: false, error: "rate-limit", reset: Math.floor(Date.now() / 1000) + (Number(res.headers.get("retry-after")) || 3600), current };
     const loc = res.headers.get("location") || "", v = /\/releases\/tag\/v?([^/?#]+)$/.exec(loc);
     if (!v) return { ok: false, error: res.status === 404 || /\/releases\/?$/.test(loc) ? "http-404" : "http-" + res.status, current };
@@ -256,7 +255,7 @@ ipcMain.handle("update-install", async (e) => {
   if (!target) return { ok: false, error: "not-portable" };
   if (!exeAssetUrl) return { ok: false, error: "no-asset" };
   try {
-    let res = await fetch(exeAssetUrl, { headers: { "User-Agent": APP }, redirect: "manual" });          // the plain download link: no key, not counted
+    let res = await fetch(exeAssetUrl, { headers: { "User-Agent": "aGoldenFinder" }, redirect: "manual" });          // the plain download link: no key, not counted
     if (res.status >= 300 && res.status < 400) res = await fetch(res.headers.get("location"));
     if (!res.ok) return { ok: false, error: "http-" + res.status };
     const total = Number(res.headers.get("content-length")) || 0;

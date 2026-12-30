@@ -804,7 +804,7 @@ function drawLib() {
     d.appendChild(el("small", null, fmtPx(x.w, x.h) + " · " + x.host)); d.onclick = () => { libSel = x.id; drawLib(); }; g.appendChild(d); }
   // the picture you clicked
   const x = LIB.find((y) => y.id === libSel), box = $("libDet"); box.textContent = "";
-  if (!x) { box.appendChild(el("div", "empty", "Click a picture to see where it comes from and what you can do with it.")); return; }
+  if (!x) { box.appendChild(el("div", "empty", PHONE ? "Tap a picture to see where it comes from and what you can do with it." : "Click a picture to see where it comes from and what you can do with it.")); return; }
   const pv = el("img", "pv"); pv.src = x.thumb; pv.alt = ""; pv.onclick = () => look({ url: x.url, thumb: x.thumb }); box.appendChild(pv);
   box.appendChild(el("div", "nm", x.name));
   const sb = el("div", "srcbox"), row = (k, v, url) => { const d = el("div", "sr"); d.appendChild(el("span", null, k)); const b = el("b", null, v); if (url) { const o = el("button", "link", "Open"); o.type = "button"; o.onclick = () => openUrl(url); b.appendChild(o); } d.appendChild(b); sb.appendChild(d); };
@@ -938,8 +938,6 @@ $("oHist").onchange = async () => {
   }
   drawHistory(); drawStart();
 };
-$("bFolder").onclick = () => NATIVE.folder();
-$("folderRow").hidden = !DESK;
 $("saveHint").textContent = DESK ? "Into the folder in Settings → Where files are saved." : "Into Download/aGoldenFinder.";
 // the real folder (Settings → Where files are saved), once the app says it
 if (DESK && window.trayOpt) window.trayOpt({ __x: "folder", v: "get" }).then((r) => { if (r && r.dir) $("saveHint").textContent = "Into " + r.dir + " (or another folder: Settings → Where files are saved)."; }, () => {});
@@ -948,7 +946,10 @@ AGC.mount($("agcBox"));
 AGC.aiUses(["✨ AI's guess: the AI says what your picture is and where it comes from, and its words are searched too"]);
 AGC.netUses(["Every search: your picture goes to the search engines you switched on", "Downloading the copies and the pages they sit on, to compare them with yours", "A picture given as a link", "Looking for a bigger copy from the Library"]);
 window.addEventListener("agclaude-change", () => { try { drawStart(); } catch (e) {} });
-for (const [id, k] of [["oPages", "pages"], ["oLoose", "loose"], ["oSmall", "small"], ["oAuto", "auto"], ["oClean", "clean"], ["oLib", "lib"], ["oSave", "save"], ["oAi", "ai"]]) { $(id).checked = !!OPT[k]; $(id).onchange = () => { OPT[k] = $(id).checked; saveOpt(); if (k === "clean" && RUN) drawResultsNow(); }; }
+for (const [id, k] of [["oPages", "pages"], ["oLoose", "loose"], ["oSmall", "small"], ["oAuto", "auto"], ["oClean", "clean"], ["oLib", "lib"], ["oSave", "save"], ["oAi", "ai"]]) { $(id).checked = !!OPT[k]; $(id).onchange = () => { OPT[k] = $(id).checked; saveOpt(); if (k === "clean" && RUN) drawResultsNow(); if (k === "lib") { oneSave(); drawStart(); } }; }
+// keeping the best in the Library saves it into the folder too: then the switch above is on and can't say something else (owner 12-25: nothing twice)
+function oneSave() { $("oSave").checked = !!(OPT.lib || OPT.save); $("oSave").disabled = !!OPT.lib; }
+oneSave();
 (function () {
   const box = $("engSet");
   for (const e of ENGINES) {
@@ -965,5 +966,6 @@ window.__sharedText = (t) => { show("find"); guard(() => setInputFromLink(t))();
   const shared = guard(async () => { const fs = await takeSharedFiles(); const f = fs.find((x) => (x.type || "").startsWith("image/")); if (f) { show("find"); await setInput(f, { name: f.name }); } });
   window.__sharedArrived = shared; shared();
   drawHistory(); drawStart(); guard(takeHanded)(); clipCheck();
+  if (PHONE) { $("dropT").textContent = "Give it a picture"; $("how1").textContent = "Choose it, paste it, or paste a link to it or to its post."; drawLib(); const mark = () => { if (window.agPhone && agPhone.on) { $("dropI").innerHTML = agPhone.icon("find"); $("dropI").style.color = "var(--dim)"; } }; mark(); addEventListener("agphone", mark); }
 
 })();

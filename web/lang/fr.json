@@ -150,7 +150,6 @@
  "Find its biggest copy": "Trouver sa plus grande copie",
  "Not now": "Pas maintenant",
  "AI/Internet": "IA/Internet",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "Réglé dans cette application. IA : qui répond à ✨ L'avis de l'IA ; Désactivé le masque et rien n'est jamais envoyé à une IA. Internet : désactivé (il demande d'abord et liste ce qui s'arrête), rien dans cette application ne va en ligne de lui-même.",
  "✨ AI's guess": "✨ L'avis de l'IA",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "L'IA choisie ci-dessus regarde votre image, dit ce que c'est et d'où elle vient, et ses mots sont aussi cherchés sur Bing Images : cela trouve souvent l'original. Une petite copie de votre image est envoyée avec la demande.",
  "Text": "Texte",
@@ -285,5 +284,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "Téléchargement des copies et des pages où elles se trouvent, pour les comparer à la vôtre",
  "A picture given as a link": "Une image fournie sous forme de lien",
  "Looking for a bigger copy from the Library": "Recherche d'une copie plus grande depuis la Bibliothèque",
- "Into Documents/aGoldenFinder.": "Dans Documents/aGoldenFinder."
+ "Into Documents/aGoldenFinder.": "Dans Documents/aGoldenFinder.",
+ "Choose it, paste it, or paste a link to it or to its post.": "Choisissez-la, collez-la, ou collez un lien vers elle ou vers sa publication.",
+ "Tap a picture to see where it comes from and what you can do with it.": "Touchez une image pour voir d'où elle vient et ce que vous pouvez en faire."
 }

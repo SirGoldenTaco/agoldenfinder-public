@@ -150,7 +150,6 @@
  "Find its biggest copy": "En büyük kopyasını bul",
  "Not now": "Şimdi değil",
  "AI/Internet": "AI/İnternet",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "Bu uygulamada ayarlanır. Yapay Zeka: kim yanıtlar ✨ Yapay Zeka'nın tahmini; Kapalı onu gizler ve hiçbir zaman bir Yapay Zeka'ya gönderilmez. İnternet: kapalı (önce sorar ve nelerin durduğunu listeler), bu uygulamadaki hiçbir şey kendi kendine çevrimiçi gitmez.",
  "✨ AI's guess": "✨ Yapay Zeka'nın tahmini",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "Yukarıda seçilen Yapay Zeka resminize bakar, ne olduğunu ve nereden geldiğini söyler ve sözleri Bing Images'te de aranır: bu genellikle orijinali bulur. Taleple birlikte resminizin küçük bir kopyası gönderilir.",
  "Text": "Metin",
@@ -285,5 +284,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "Kopyalar ve bulundukları Sayfalar, resminizle karşılaştırmak için indiriliyor",
  "A picture given as a link": "Bağlantı olarak verilen resim",
  "Looking for a bigger copy from the Library": "Geçmiş'ten daha büyük bir kopya aranıyor",
- "Into Documents/aGoldenFinder.": "Belgeler/aGoldenFinder içine."
+ "Into Documents/aGoldenFinder.": "Belgeler/aGoldenFinder içine.",
+ "Choose it, paste it, or paste a link to it or to its post.": "Seçin, yapıştırın ya da resmin veya gönderisinin bağlantısını yapıştırın.",
+ "Tap a picture to see where it comes from and what you can do with it.": "Nereden geldiğini ve onunla neler yapabileceğinizi görmek için bir resme dokunun."
 }

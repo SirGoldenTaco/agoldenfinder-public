@@ -1,5 +1,7 @@
-<!-- source-sha256: fa03c29ee3bd98b288bc841f3045b6e301fe739e130e0f1c3475cfc0e3a84723 -->
+<!-- source-sha256: 4cd035b524799c4bc7bc8850a3f9ac08f5374ed52092bd68cc030ec2794b3a93 -->
 > Esta página foi traduzida automaticamente e pode conter erros. A página em inglês é a referência: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenFinder" width="100%"></p>
 
 # aGoldenFinder
 
@@ -59,7 +61,7 @@ Para pesquisar, duas coisas precisam estar ligadas: **Configurações → AI/Int
 - **Respostas honestas:** se um motor recusar a pesquisa, pedir uma verificação de robô ou não puder ser alcançado, o aplicativo diz isso (por exemplo *"TinEye recusou a pesquisa (erro 405)"*), nunca "nada encontrado".
 - **Histórico (opcional, desativado):** *Manter um histórico das minhas pesquisas*: as últimas 25 imagens que você procurou, com a maior cópia encontrada, apenas neste dispositivo. Desativado: nada é mantido após uma pesquisa. Desativar pergunta se deve excluir o que já foi mantido.
 - **Atualizações:** *Verificar atualizações* (o botão no topo) abre uma tela com cada etapa; o que está acontecendo agora permanece no topo. Um download de atualização que é interrompido, não é um programa, ou não cabe em um disco cheio é recusado e diz por quê. *Verificar atualizações quando o aplicativo abrir* e *Instalar imediatamente quando eu pressionar Verificar atualizações* (Configurações → Atualizações) são opcionais (desativados).
-- **Seu visual:** temas Claro, Escuro e AMOLED, tamanho do texto, opções da bandeja e *Iniciar com o Windows* (Linux: *Iniciar quando eu fizer login*), todos desativados. No Linux, o ícone da bandeja precisa de suporte a AppIndicator (no GNOME, uma extensão). As abas (Encontrar, Biblioteca, Histórico) ficam na linha superior ao lado do nome, Configurações à direita. O tamanho do texto é o zoom real da janela: em 150% ou 200% a linha superior permanece uma linha (as coisas do próprio aplicativo encurtam primeiro, depois Verificar atualizações e Configurações se tornam ícones), e janelas pop-up e mensagens permanecem dentro da janela.
+- **Seu visual:** temas Claro, Escuro e AMOLED, tamanho do texto, movimento, opções da bandeja e *Iniciar com o Windows* (Linux: *Iniciar quando eu fizer login*), todos desativados. No Linux, o ícone da bandeja precisa de suporte a AppIndicator (no GNOME, uma extensão). As abas (Encontrar, Biblioteca, Histórico) ficam na linha superior ao lado do nome, Configurações à direita. O tamanho do texto é o zoom real da janela: em 150% ou 200% a linha superior permanece uma linha (as coisas do próprio aplicativo encurtam primeiro, depois Verificar atualizações e Configurações se tornam ícones), e janelas pop-up e mensagens permanecem dentro da janela.
 - **Telas de toque:** deslize para a esquerda ou para a direita para mudar de aba.
 
 **Tudo começa desligado.** Todo mecanismo de busca e toda chave em Configurações estão desligados na primeira vez que você abre o app, **Internet** (Configurações → AI/Internet) está desligada e **Who answers ✨** está em **Off**, e o app não vai online até você ligar Internet e iniciar uma busca, ou pressionar *Check for updates*. O tema segue a configuração de claro / escuro do seu dispositivo até você escolher um.
@@ -171,7 +173,7 @@ A pergunta **Sair …?** (exibida quando **Perguntar antes de sair** está ativa
   ```
 
 - **SHA-256 and VirusTotal:** cada release lista o SHA-256 de cada arquivo e faz link para a varredura no VirusTotal (cerca de 70 motores de antivírus).
-- **No log server:** o aplicativo não possui um endereço para enviar logs ou relatórios. Sua própria lista de erros permanece neste computador (Configurações → Logs).
+- **Sem servidor de registros:** o aplicativo não possui um endereço para enviar logs ou relatórios. Sua própria lista de erros permanece neste computador (Configurações → Logs).
 - **Build it yourself:** faça um fork do repositório e execute o workflow *Build apps*, ou no seu PC (Node.js 22):
 
   ```
@@ -207,7 +209,7 @@ desative-o primeiro (ou exclua seu arquivo em `~/.config/autostart`).
 - Windows 10 / 11 (64 bits) e Linux (64 bits). Ainda não há versão para Android.
 - Os mecanismos de busca têm seus próprios termos de uso; o app abre as páginas web normais deles, da mesma forma que você faria. Suas páginas podem mudar, o que pode impedir que um deles funcione até que o app seja atualizado; o app então informa isso.
 - Um projeto de hobby, fornecido como está, sem garantia.
-- Encontrou um bug? [Abra uma issue](../../issues/new/choose) (mantenha detalhes pessoais fora dela). Um problema de segurança? Veja [SECURITY.md](.github/SECURITY.md).
+- Encontrou um bug? [Abra uma issue](../../issues/new/choose) (mantenha detalhes pessoais fora dela). Um problema de segurança? Veja [SECURITY.md](.github/SECURITY.md). No app: **Configurações → Sugerir uma ideia ou relatar um bug** (abre esta página; o app em si não envia nada).
 
 ## O que mudou
 

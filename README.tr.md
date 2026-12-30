@@ -1,5 +1,7 @@
-<!-- source-sha256: fa03c29ee3bd98b288bc841f3045b6e301fe739e130e0f1c3475cfc0e3a84723 -->
+<!-- source-sha256: 4cd035b524799c4bc7bc8850a3f9ac08f5374ed52092bd68cc030ec2794b3a93 -->
 > Bu sayfa makine çevirisidir ve hatalar içerebilir. Esas alınan sayfa İngilizce olandır: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenFinder" width="100%"></p>
 
 # aGoldenFinder
 
@@ -59,7 +61,7 @@ Aramak için iki şeyin açılması gerekir: **Ayarlar → AI/Internet → Inter
 - **Dürüst yanıtlar:** bir motor aramayı reddederse, robot kontrolü isterse veya ulaşılamıyorsa, uygulama bunu belirtir (örneğin *"TinEye aramayı reddetti (hata 405)"*), asla "bir şey bulunamadı" demez.
 - **Geçmiş (isteğe bağlı, kapalı):** *Aramalarımın geçmişini tut*: aradığınız son 25 resim, bulunan en büyük kopyayla birlikte, yalnızca bu cihazda. Kapalı: bir aramadan sonra hiçbir şey tutulmaz. Kapatmak, zaten tutulanların silinip silinmeyeceğini sorar.
 - **Güncellemeler:** *Güncellemeleri kontrol et* (üstteki düğme) her adımı içeren bir ekran açar; şu an ne olduğu üstte kalır. Kesilen, bir program olmayan veya dolu bir diske sığmayan bir güncelleme indirmesi reddedilir ve neden olduğu söylenir. *Uygulama açıldığında güncellemeleri kontrol et* ve *Güncellemeleri kontrol et'e bastığımda hemen yükle* (Ayarlar → Güncellemeler) isteğe bağlıdır (kapalı).
-- **Görünümünüz:** Açık, Koyu ve AMOLED temaları, metin boyutu, tepsisi seçenekleri ve *Windows ile başlat* (Linux: *Giriş yaptığımda başlat*), hepsi kapalı. Linux'ta tepsi simgesi AppIndicator desteği gerektirir (GNOME'da bir eklenti). Sekmeler (Find, Library, History) adın yanında üst satırda, Ayarlar sağda yer alır. Metin boyutu pencerenin gerçek yakınlaştırmadır: %150 veya %200'de üst satır tek satırda kalır (uygulamanın kendi öğeleri önce kısalır, sonra Güncellemeleri kontrol et ve Ayarlar simge olur) ve açılır pencereler ve mesajlar pencere içinde kalır.
+- **Görünümünüz:** Açık, Koyu ve AMOLED temaları, metin boyutu, hareket, tepsisi seçenekleri ve *Windows ile başlat* (Linux: *Giriş yaptığımda başlat*), hepsi kapalı. Linux'ta tepsi simgesi AppIndicator desteği gerektirir (GNOME'da bir eklenti). Sekmeler (Find, Library, History) adın yanında üst satırda, Ayarlar sağda yer alır. Metin boyutu pencerenin gerçek yakınlaştırmadır: %150 veya %200'de üst satır tek satırda kalır (uygulamanın kendi öğeleri önce kısalır, sonra Güncellemeleri kontrol et ve Ayarlar simge olur) ve açılır pencereler ve mesajlar pencere içinde kalır.
 - **Dokunmatik ekranlar:** sekmeler arasında geçiş yapmak için sola veya sağa kaydırın.
 
 **Her şey kapalı başlar.** İlk açtığınızda her arama motoru ve Ayarlar'daki her anahtar kapalıdır, **İnternet** (Ayarlar → AI/İnternet) kapalıdır ve **Kim yanıtlar ✨** **Kapalı** konumundadır ve İnternet'i açıp bir arama başlatana ya da *Güncellemeleri kontrol et*'e basana kadar uygulama çevrimdışı kalır. Tema, siz bir seçim yapana kadar cihazınızın açık / koyu ayarını takip eder.
@@ -165,7 +167,7 @@ Her soru ve mesaj, kendi görünümünde uygulamanın kendi açılır penceresid
   ```
 
 - **SHA-256 and VirusTotal:** her sürüm, her dosyanın SHA-256 değerini listeler ve VirusTotal taramasına bağlantı verir (yaklaşık 70 antivirüs motoru).
-- **No log server:** uygulamanın log veya rapor göndermek için bir adresi yoktur. Kendi hata listesi bu bilgisayarda kalır (Ayarlar → Logs).
+- **Log sunucusu yok:** uygulamanın log veya rapor göndermek için bir adresi yoktur. Kendi hata listesi bu bilgisayarda kalır (Ayarlar → Logs).
 - **Build it yourself:** repoyu fork'la ve *Build apps* iş akışını çalıştır veya kendi bilgisayarında (Node.js 22):
 
   ```
@@ -201,7 +203,7 @@ bir kez daha sorar ve tam olarak neyin gideceğini neyin kalacağını gösterir
 - Windows 10 / 11 (64-bit) ve Linux (64-bit). Henüz Android sürümü yok.
 - Arama motorlarının kendi kullanım koşulları vardır; uygulama, normal web sayfalarını, sizin açacağınız şekilde açar. Sayfaları değişebilir, bu da uygulamanın güncellenmesine kadar birinin çalışmasını durdurabilir; uygulama bunu belirtir.
 - Bir hobi projesi, olduğu gibi sunulur, garanti vermez.
-- Bir hata mı buldunuz? [Bir sorun açın](../../issues/new/choose) (kişisel bilgileri içerisine dahil etmeyin). Bir güvenlik sorunu mu var? [SECURITY.md](.github/SECURITY.md)'ye bakın.
+- Bir hata mı buldunuz? [Bir sorun açın](../../issues/new/choose) (kişisel bilgileri içerisine dahil etmeyin). Bir güvenlik sorunu mu var? [SECURITY.md](.github/SECURITY.md)'ye bakın. Uygulamada: **Ayarlar → Fikir öner veya hata bildir** (bu sayfayı açar; uygulamanın kendisi hiçbir şey göndermez).
 
 ## Neler değişti
 

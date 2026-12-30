@@ -150,7 +150,6 @@
  "Find its biggest copy": "最大のコピーを探す",
  "Not now": "後で",
  "AI/Internet": "AI/インターネット",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "このアプリで設定。AI: 誰が応答するか ✨ AI の推測; オフにすると非表示になり、AI に何も送信されません。インターネット: オフ（最初に確認し、停止要因をリスト表示）、このアプリ内のものは自動的にオンラインになりません。",
  "✨ AI's guess": "✨ AI の推測",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "上記で選択した AI はあなたの画像を見て、それが何でどこから来たかを述べ、その言葉は Bing Images でも検索されます: それによりオリジナルが見つかることが多いです。あなたの画像の小さなコピーがリクエストとともに送信されます。",
  "Text": "テキスト",
@@ -285,5 +284,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "コピーと、それらが掲載されているページをダウンロードして、あなたの画像と比較します",
  "A picture given as a link": "リンクとして指定された画像",
  "Looking for a bigger copy from the Library": "ライブラリからより大きなコピーを探しています",
- "Into Documents/aGoldenFinder.": "Documents/aGoldenFinder に。"
+ "Into Documents/aGoldenFinder.": "Documents/aGoldenFinder に。",
+ "Choose it, paste it, or paste a link to it or to its post.": "選ぶか、貼り付けるか、画像またはその投稿へのリンクを貼り付けます。",
+ "Tap a picture to see where it comes from and what you can do with it.": "画像をタップすると、どこから来たか、何ができるかが表示されます。"
 }

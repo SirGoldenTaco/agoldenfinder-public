@@ -8,7 +8,6 @@ contextBridge.exposeInMainWorld("native", {
   saveUrl: (id, url, name) => ipcRenderer.invoke("save-url", id, url, name),
   onSaveProgress: (cb) => { const f = (_e, id, pct) => cb(id, pct); ipcRenderer.on("save-progress", f); return () => ipcRenderer.removeListener("save-progress", f); },
   saveData: (dataUrl, name) => ipcRenderer.invoke("save-data", dataUrl, name),
-  copyImage: (dataUrl) => ipcRenderer.invoke("copy-image", dataUrl),
   copyText: (t) => ipcRenderer.invoke("copy-text", t),
   openPath: (p) => ipcRenderer.invoke("open-path", p),
   showPath: (p) => ipcRenderer.invoke("show-path", p),

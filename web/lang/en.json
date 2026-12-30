@@ -149,7 +149,6 @@
  "Find its biggest copy": "Find its biggest copy",
  "Not now": "Not now",
  "AI/Internet": "AI/Internet",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.",
  "✨ AI's guess": "✨ AI's guess",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.",
  "Text": "Text",
@@ -284,5 +283,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "Downloading the copies and the pages they sit on, to compare them with yours",
  "A picture given as a link": "A picture given as a link",
  "Looking for a bigger copy from the Library": "Looking for a bigger copy from the Library",
- "Into Documents/aGoldenFinder.": "Into Documents/aGoldenFinder."
+ "Into Documents/aGoldenFinder.": "Into Documents/aGoldenFinder.",
+ "Choose it, paste it, or paste a link to it or to its post.": "Choose it, paste it, or paste a link to it or to its post.",
+ "Tap a picture to see where it comes from and what you can do with it.": "Tap a picture to see where it comes from and what you can do with it."
 }

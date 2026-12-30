@@ -1,5 +1,7 @@
-<!-- source-sha256: fa03c29ee3bd98b288bc841f3045b6e301fe739e130e0f1c3475cfc0e3a84723 -->
+<!-- source-sha256: 4cd035b524799c4bc7bc8850a3f9ac08f5374ed52092bd68cc030ec2794b3a93 -->
 > Diese Seite wurde maschinell übersetzt und kann Fehler enthalten. Maßgeblich ist die englische Seite: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenFinder" width="100%"></p>
 
 # aGoldenFinder
 
@@ -59,7 +61,7 @@ Zum Suchen müssen zwei Dinge aktiviert sein: **Einstellungen → AI/Internet �
 - **Ehrliche Antworten:** Wenn eine Suchmaschine die Suche verweigert, eine Roboterkontrolle anfordert oder nicht erreichbar ist, sagt die App das (zum Beispiel *„TinEye verweigerte die Suche (Fehler 405)"*), nie „nichts gefunden“.
 - **Verlauf (optional, aus):** *Suchverlauf speichern*: Die letzten 25 Bilder, die du durchsucht hast, mit der größten gefundenen Kopie, nur auf diesem Gerät. Aus: Nach einer Suche wird nichts gespeichert. Wenn es deaktiviert wird, wird gefragt, ob das bereits Gespeicherte gelöscht werden soll.
 - **Updates:** *Nach Updates suchen* (die Schaltfläche oben) öffnet einen Bildschirm mit jedem Schritt; was gerade passiert, bleibt oben. Ein Update-Download, der abgebrochen wird, kein Programm ist oder auf einer vollen Festplatte nicht passt, wird abgelehnt und sagt warum. *Beim Öffnen der App nach Updates suchen* und *Sofort installieren, wenn ich Nach Updates suchen drücke* (Einstellungen → Updates) sind optional (aus).
-- **Dein Look:** Light, Dark und AMOLED-Themen, Textgröße, Tray-Optionen und *Mit Windows starten* (Linux: *Beim Anmelden starten*), alle aus. Auf Linux benötigt das Tray-Symbol AppIndicator-Unterstützung (auf GNOME eine Erweiterung). Die Tabs (Finden, Bibliothek, Verlauf) befinden sich in der oberen Zeile neben dem Namen, Einstellungen rechts. Die Textgröße ist der echte Zoom des Fensters: Bei 150 % oder 200 % bleibt die obere Zeile eine Zeile (die eigenen Elemente der App werden zuerst verkürzt, dann werden Nach Updates suchen und Einstellungen zu Icons), und Pop-ups und Nachrichten bleiben innerhalb des Fensters.
+- **Dein Look:** Light, Dark und AMOLED-Themen, Textgröße, Bewegung, Tray-Optionen und *Mit Windows starten* (Linux: *Beim Anmelden starten*), alle aus. Auf Linux benötigt das Tray-Symbol AppIndicator-Unterstützung (auf GNOME eine Erweiterung). Die Tabs (Finden, Bibliothek, Verlauf) befinden sich in der oberen Zeile neben dem Namen, Einstellungen rechts. Die Textgröße ist der echte Zoom des Fensters: Bei 150 % oder 200 % bleibt die obere Zeile eine Zeile (die eigenen Elemente der App werden zuerst verkürzt, dann werden Nach Updates suchen und Einstellungen zu Icons), und Pop-ups und Nachrichten bleiben innerhalb des Fensters.
 - **Touchscreens:** Wische nach links oder rechts, um Tabs zu wechseln.
 
 **Alles startet aus.** Jede Suchmaschine und jeder Schalter in Einstellungen ist beim ersten Öffnen deaktiviert, **Internet** (Einstellungen → KI/Internet) ist deaktiviert und **Wer antwortet ✨** steht auf **Aus**, und die App geht nicht online, bis Sie Internet aktivieren und eine Suche starten oder auf *Nach Updates suchen* tippen. Das Design folgt der Hell-/Dunkelmodus-Einstellung Ihres Geräts, bis Sie eines auswählen.
@@ -204,7 +206,7 @@ deaktiviere es zuerst (oder lösche seine Datei in `~/.config/autostart`).
 - Windows 10 / 11 (64-Bit) und Linux (64-Bit). Noch keine Android-Version.
 - Die Suchmaschinen haben eigene Nutzungsbedingungen; die App öffnet deren normale Webseiten, genau wie du es selbst tun würdest. Ihre Seiten können sich ändern, wodurch eine Suchmaschine vorübergehend nicht funktioniert, bis die App aktualisiert wird; die App weist dann entsprechend darauf hin.
 - Ein Hobbyprojekt, bereitgestellt wie es ist, ohne Gewährleistung.
-- Einen Fehler gefunden? [Issue eröffnen](../../issues/new/choose) (persönliche Daten bitte weglassen). Ein Sicherheitsproblem? Siehe [SECURITY.md](.github/SECURITY.md).
+- Einen Fehler gefunden? [Issue eröffnen](../../issues/new/choose) (persönliche Daten bitte weglassen). Ein Sicherheitsproblem? Siehe [SECURITY.md](.github/SECURITY.md). In der App: **Einstellungen → Idee vorschlagen oder Fehler melden** (öffnet diese Seite; die App selbst sendet nichts).
 
 ## Was sich geändert hat
 

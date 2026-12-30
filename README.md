@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenFinder" width="100%"></p>
+
 # aGoldenFinder
 
 Give it a picture (a repost, a screenshot, a crop, an edited copy) and it finds the biggest, sharpest copy on the web. For Windows and Linux.
@@ -58,7 +60,7 @@ To search, two things need turning on: **Settings → AI/Internet → Internet**
 - **Honest answers:** if an engine refuses the search, asks for a robot check or can't be reached, the app says so (for example *"TinEye refused the search (error 405)"*), never "nothing found".
 - **History (optional, off):** *Keep a history of my searches*: the last 25 pictures you looked up, with the biggest copy found, on this device only. Off: nothing is kept after a search. Turning it off asks whether to delete what's already kept.
 - **Updates:** *Check for updates* (the button at the top) opens a screen with each step; what's happening now stays at the top. An update download that is cut off, isn't a program, or doesn't fit on a full disk is refused and says why. *Check for updates when the app opens* and *Install right away when I press Check for updates* (Settings → Updates) are optional (off).
-- **Your look:** Light, Dark and AMOLED themes, text size, tray options and *Start with Windows* (Linux: *Start when I sign in*), all off. On Linux the tray icon needs AppIndicator support (on GNOME, an extension). The tabs (Find, Library, History) sit in the top row beside the name, Settings on the right. Text size is the window's real zoom: at 150% or 200% the top row stays one row (the app's own things shorten first, then Check for updates and Settings become icons), and pop-ups and messages stay inside the window.
+- **Your look:** Light, Dark and AMOLED themes, text size, motion, tray options and *Start with Windows* (Linux: *Start when I sign in*), all off. On Linux the tray icon needs AppIndicator support (on GNOME, an extension). The tabs (Find, Library, History) sit in the top row beside the name, Settings on the right. Text size is the window's real zoom: at 150% or 200% the top row stays one row (the app's own things shorten first, then Check for updates and Settings become icons), and pop-ups and messages stay inside the window.
 - **Touch screens:** swipe left or right to change tabs.
 
 **Everything starts off.** Every search engine and every switch in Settings is off the first time you open it, **Internet** (Settings → AI/Internet) is off and **Who answers ✨** is at **Off**, and the app doesn't go online until you turn Internet on and start a search, or press *Check for updates*. The theme follows your device's light / dark setting until you pick one.
@@ -207,7 +209,7 @@ turn it off first (or delete its file in `~/.config/autostart`).
 - Windows 10 / 11 (64-bit) and Linux (64-bit). No Android version yet.
 - The search engines have their own terms of use; the app opens their normal web pages, the same way you would. Their pages can change, which can stop one from working until the app is updated; the app then says so.
 - A hobby project, provided as is, without warranty.
-- Found a bug? [Open an issue](../../issues/new/choose) (keep personal details out of it). A security problem? See [SECURITY.md](.github/SECURITY.md).
+- Found a bug? [Open an issue](../../issues/new/choose) (keep personal details out of it). A security problem? See [SECURITY.md](.github/SECURITY.md). In the app: **Settings → Suggest or report a bug** (it opens this page; the app itself sends nothing).
 
 ## What changed
 

@@ -1,5 +1,7 @@
-<!-- source-sha256: fa03c29ee3bd98b288bc841f3045b6e301fe739e130e0f1c3475cfc0e3a84723 -->
+<!-- source-sha256: 4cd035b524799c4bc7bc8850a3f9ac08f5374ed52092bd68cc030ec2794b3a93 -->
 > Esta página se tradujo automáticamente y puede contener errores. La página en inglés es la referencia: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenFinder" width="100%"></p>
 
 # aGoldenFinder
 
@@ -59,7 +61,7 @@ Para buscar, hay que activar dos cosas: **Ajustes → AI/Internet → Internet**
 - **Respuestas honestas:** si un motor rechaza la búsqueda, pide una comprobación de robot o no se puede alcanzar, la aplicación lo dice (por ejemplo *"TinEye rechazó la búsqueda (error 405)"*), nunca "nada encontrado".
 - **Historial (opcional, desactivado):** *Mantener un historial de mis búsquedas*: las últimas 25 imágenes que buscaste, con la copia más grande encontrada, solo en este dispositivo. Desactivado: nada se guarda después de una búsqueda. Al desactivarlo se pregunta si se debe eliminar lo que ya está guardado.
 - **Actualizaciones:** *Comprobar actualizaciones* (el botón de arriba) abre una pantalla con cada paso; lo que está pasando ahora se queda arriba. Una descarga de actualización que se corta, no es un programa, o no cabe en un disco lleno se rechaza y dice por qué. *Comprobar actualizaciones cuando se abra la aplicación* e *Instalar de inmediato cuando presione Comprobar actualizaciones* (Ajustes → Actualizaciones) son opcionales (desactivados).
-- **Tu apariencia:** temas Claro, Oscuro y AMOLED, tamaño del texto, opciones de bandeja y *Iniciar con Windows* (Linux: *Iniciar cuando me conecto*), todos desactivados. En Linux el icono de bandeja necesita soporte de AppIndicator (en GNOME, una extensión). Las pestañas (Buscar, Biblioteca, Historial) están en la fila superior junto al nombre, Ajustes a la derecha. El tamaño del texto es el zoom real de la ventana: al 150% o 200% la fila superior se queda en una fila (las cosas propias de la aplicación se acortan primero, luego Comprobar actualizaciones y Ajustes se convierten en iconos), y las ventanas emergentes y mensajes se quedan dentro de la ventana.
+- **Tu apariencia:** temas Claro, Oscuro y AMOLED, tamaño del texto, movimiento, opciones de bandeja y *Iniciar con Windows* (Linux: *Iniciar cuando me conecto*), todos desactivados. En Linux el icono de bandeja necesita soporte de AppIndicator (en GNOME, una extensión). Las pestañas (Buscar, Biblioteca, Historial) están en la fila superior junto al nombre, Ajustes a la derecha. El tamaño del texto es el zoom real de la ventana: al 150% o 200% la fila superior se queda en una fila (las cosas propias de la aplicación se acortan primero, luego Comprobar actualizaciones y Ajustes se convierten en iconos), y las ventanas emergentes y mensajes se quedan dentro de la ventana.
 - **Pantallas táctiles:** desliza a la izquierda o a la derecha para cambiar de pestaña.
 
 **Todo empieza apagado.** Cada motor de búsqueda y cada interruptor en Ajustes está apagado la primera vez que lo abres, **Internet** (Ajustes → AI/Internet) está apagado y **Quién responde ✨** está en **Apagado**, y la app no se conecta a internet hasta que actives Internet y inicies una búsqueda, o presiones *Check for updates*. El tema sigue la configuración de claro / oscuro de tu dispositivo hasta que elijas uno.
@@ -211,7 +213,7 @@ desactívalo primero (o elimina su archivo en `~/.config/autostart`).
 - Windows 10 / 11 (64 bits) y Linux (64 bits). Todavía no hay versión para Android.
 - Los motores de búsqueda tienen sus propios términos de uso; la app abre sus páginas web normales, de la misma manera que lo harías tú. Sus páginas pueden cambiar, lo cual puede dejar de funcionar uno hasta que la app se actualice; la app luego lo indica.
 - Un proyecto de afición, proporcionado tal cual, sin garantía.
-- ¿Encontraste un error? [Abre un issue](../../issues/new/choose) (no incluyas detalles personales en él). ¿Un problema de seguridad? Consulta [SECURITY.md](.github/SECURITY.md).
+- ¿Encontraste un error? [Abre un issue](../../issues/new/choose) (no incluyas detalles personales en él). ¿Un problema de seguridad? Consulta [SECURITY.md](.github/SECURITY.md). En la app: **Ajustes → Proponer una idea o informar de un error** (abre esta página; la app no envía nada).
 
 ## Qué ha cambiado
 

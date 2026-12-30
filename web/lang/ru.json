@@ -150,7 +150,6 @@
  "Find its biggest copy": "Найти его самую большую копию",
  "Not now": "Не сейчас",
  "AI/Internet": "ИИ/Интернет",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "Настроено в этом приложении. ИИ: кто отвечает ✨ Предположение ИИ; Выкл скрывает его, и ничего не отправляется ИИ. Интернет: выкл (спрашивает сначала и перечисляет, что останавливает), ничего в этом приложении не выходит в интернет само по себе.",
  "✨ AI's guess": "✨ Предположение ИИ",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "Выбранный выше ИИ смотрит на ваше изображение, говорит, что это и откуда, и его слова также ищутся в Bing Images: это часто находит оригинал. Маленькая копия вашего изображения отправляется вместе с запросом.",
  "Text": "Текст",
@@ -285,5 +284,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "Загрузка копий и страниц, на которых они находятся, чтобы сравнить их с вашим",
  "A picture given as a link": "Изображение, переданное как ссылка",
  "Looking for a bigger copy from the Library": "Поиск более крупной копии из Библиотеки",
- "Into Documents/aGoldenFinder.": "В Документы/aGoldenFinder."
+ "Into Documents/aGoldenFinder.": "В Документы/aGoldenFinder.",
+ "Choose it, paste it, or paste a link to it or to its post.": "Выберите её, вставьте её или вставьте ссылку на неё или на её публикацию.",
+ "Tap a picture to see where it comes from and what you can do with it.": "Нажмите на картинку, чтобы увидеть, откуда она и что с ней можно сделать."
 }

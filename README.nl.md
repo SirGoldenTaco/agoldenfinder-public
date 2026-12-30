@@ -1,5 +1,7 @@
-<!-- source-sha256: fa03c29ee3bd98b288bc841f3045b6e301fe739e130e0f1c3475cfc0e3a84723 -->
+<!-- source-sha256: 4cd035b524799c4bc7bc8850a3f9ac08f5374ed52092bd68cc030ec2794b3a93 -->
 > Deze pagina is automatisch vertaald en kan fouten bevatten. De Engelse pagina is de referentie: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenFinder" width="100%"></p>
 
 # aGoldenFinder
 
@@ -59,7 +61,7 @@ Om te zoeken, moeten twee dingen ingeschakeld zijn: **Instellingen → AI/Intern
 - **Eerlijke antwoorden:** als een zoekmachine de zoekopdracht weigert, om een robotcontrole vraagt of niet bereikbaar is, zegt de app dat (bijvoorbeeld *"TinEye weigerde de zoekopdracht (fout 405)"*), nooit "niets gevonden".
 - **Geschiedenis (optioneel, uit):** *Houd een geschiedenis van mijn zoekopdrachten bij*: de laatste 25 afbeeldingen die je opzocht, met het grootste gevonden exemplaar, alleen op dit apparaat. Uit: er wordt niets bewaard na een zoekopdracht. Het uitschakelen vraagt of wat al is bewaard moet worden verwijderd.
 - **Updates:** *Controleer op updates* (de knop bovenaan) opent een scherm met elke stap; wat er nu gebeurt blijft bovenaan. Een update-download die wordt afgebroken, geen programma is, of niet past op een vol disk wordt geweigerd en zegt waarom. *Controleer op updates wanneer de app opent* en *Installeer direct wanneer ik op Controleer op updates druk* (Instellingen → Updates) zijn optioneel (uit).
-- **Jouw uiterlijk:** Lichte, Donkere en AMOLED-thema's, tekstgrootte, tray-opties en *Start met Windows* (Linux: *Start wanneer ik inlog*), allemaal uit. Op Linux heeft het tray-icoon AppIndicator-ondersteuning nodig (op GNOME, een extensie). De tabbladen (Zoek, Bibliotheek, Geschiedenis) zitten in de bovenste rij naast de naam, Instellingen rechts. Tekstgrootte is de echte zoom van het venster: bij 150% of 200% blijft de bovenste rij één rij (de eigen dingen van de app worden eerst korter, dan worden Controleer op updates en Instellingen iconen), en pop-ups en berichten blijven binnen het venster.
+- **Jouw uiterlijk:** Lichte, Donkere en AMOLED-thema's, tekstgrootte, beweging, tray-opties en *Start met Windows* (Linux: *Start wanneer ik inlog*), allemaal uit. Op Linux heeft het tray-icoon AppIndicator-ondersteuning nodig (op GNOME, een extensie). De tabbladen (Zoek, Bibliotheek, Geschiedenis) zitten in de bovenste rij naast de naam, Instellingen rechts. Tekstgrootte is de echte zoom van het venster: bij 150% of 200% blijft de bovenste rij één rij (de eigen dingen van de app worden eerst korter, dan worden Controleer op updates en Instellingen iconen), en pop-ups en berichten blijven binnen het venster.
 - **Touchscreens:** veeg naar links of rechts om van tabblad te wisselen.
 
 **Alles begint uitgeschakeld.** Elke zoekmachine en elke schakelaar in Instellingen staat de eerste keer dat je de app opent uit, **Internet** (Instellingen → AI/Internet) staat uit en **Wie antwoordt ✨** staat op **Uit**, en de app gaat niet online totdat je Internet aanzet en een zoekopdracht start, of op *Controleer op updates* drukt. Het thema volgt de licht/donker-instelling van je apparaat totdat je er zelf een kiest.
@@ -202,7 +204,7 @@ schakel deze dan eerst uit (of verwijder het bijbehorende bestand in `~/.config/
 - Windows 10 / 11 (64-bit) en Linux (64-bit). Nog geen Android-versie.
 - De zoekmachines hebben hun eigen gebruiksvoorwaarden; de app opent hun normale webpagina's, op dezelfde manier als jij dat zou doen. Hun pagina's kunnen veranderen, waardoor er tijdelijk één kan stoppen met werken tot de app is bijgewerkt; de app geeft dit dan aan.
 - Een hobbyproject, geleverd zoals het is, zonder garantie.
-- Een bug gevonden? [Open een issue](../../issues/new/choose) (houd persoonlijke gegevens eruit). Een beveiligingsprobleem? Zie [SECURITY.md](.github/SECURITY.md).
+- Een bug gevonden? [Open een issue](../../issues/new/choose) (houd persoonlijke gegevens eruit). Een beveiligingsprobleem? Zie [SECURITY.md](.github/SECURITY.md). In de app: **Instellingen → Idee voorstellen of bug melden** (opent deze pagina; de app zelf verstuurt niets).
 
 ## Wat er veranderd is
 

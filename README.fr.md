@@ -1,5 +1,7 @@
-<!-- source-sha256: fa03c29ee3bd98b288bc841f3045b6e301fe739e130e0f1c3475cfc0e3a84723 -->
+<!-- source-sha256: 4cd035b524799c4bc7bc8850a3f9ac08f5374ed52092bd68cc030ec2794b3a93 -->
 > Cette page a été traduite automatiquement et peut contenir des erreurs. La page en anglais fait foi : [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenFinder" width="100%"></p>
 
 # aGoldenFinder
 
@@ -59,7 +61,7 @@ Pour rechercher, deux éléments doivent être activés : **Paramètres → AI/I
 - **Réponses honnêtes :** si un moteur refuse la recherche, demande une vérification anti-robot ou n'est pas accessible, l'application le dit (par exemple *"TinEye refused the search (error 405)"*), jamais "rien trouvé".
 - **History (optionnel, désactivé) :** *Keep a history of my searches* : les 25 dernières images que vous avez recherchées, avec la plus grande copie trouvée, uniquement sur cet appareil. Désactivé : rien n'est conservé après une recherche. Le désactiver demande s'il faut supprimer ce qui a déjà été conservé.
 - **Mises à jour :** *Check for updates* (le bouton en haut) ouvre un écran avec chaque étape ; ce qui se passe maintenant reste en haut. Un téléchargement de mise à jour qui est interrompu, n'est pas un programme, ou ne tient pas sur un disque plein est refusé et dit pourquoi. *Check for updates when the app opens* et *Install right away when I press Check for updates* (Settings → Updates) sont optionnels (désactivés).
-- **Votre apparence :** thèmes Light, Dark et AMOLED, taille du texte, options de la barre d'état système et *Start with Windows* (Linux : *Start when I sign in*), tous désactivés. Sur Linux, l'icône de la barre d'état système nécessite le support AppIndicator (sur GNOME, une extension). Les onglets (Find, Library, History) sont dans la rangée du haut à côté du nom, Settings à droite. La taille du texte est le zoom réel de la fenêtre : à 150 % ou 200 %, la rangée du haut reste une seule rangée (les éléments propres à l'application raccourcissent d'abord, puis Check for updates et Settings deviennent des icônes), et les fenêtres contextuelles et messages restent dans la fenêtre.
+- **Votre apparence :** thèmes Light, Dark et AMOLED, taille du texte, animations, options de la barre d'état système et *Start with Windows* (Linux : *Start when I sign in*), tous désactivés. Sur Linux, l'icône de la barre d'état système nécessite le support AppIndicator (sur GNOME, une extension). Les onglets (Find, Library, History) sont dans la rangée du haut à côté du nom, Settings à droite. La taille du texte est le zoom réel de la fenêtre : à 150 % ou 200 %, la rangée du haut reste une seule rangée (les éléments propres à l'application raccourcissent d'abord, puis Check for updates et Settings deviennent des icônes), et les fenêtres contextuelles et messages restent dans la fenêtre.
 - **Écrans tactiles :** balayez vers la gauche ou la droite pour changer d'onglet.
 
 **Tout est désactivé au départ.** Chaque moteur de recherche et chaque interrupteur dans Paramètres est désactivé la première fois que vous ouvrez l'application, **Internet** (Paramètres → IA/Internet) est désactivé et **Qui répond ✨** est sur **Désactivé**, et l'application ne passe pas en ligne tant que vous n'avez pas activé Internet et lancé une recherche, ou appuyé sur *Vérifier les mises à jour*. Le thème suit le réglage clair / sombre de votre appareil tant que vous n'en avez pas choisi un.
@@ -207,7 +209,7 @@ désactivez-le d'abord (ou supprimez son fichier dans `~/.config/autostart`).
 - Windows 10 / 11 (64 bits) et Linux (64 bits). Pas encore de version Android.
 - Les moteurs de recherche ont leurs propres conditions d'utilisation ; l'application ouvre leurs pages web normales, de la même manière que vous le feriez. Leurs pages peuvent changer, ce qui peut empêcher l'un d'entre eux de fonctionner jusqu'à ce que l'application soit mise à jour ; l'application l'indique alors.
 - Un projet de loisir, fourni en l'état, sans garantie.
-- Vous avez trouvé un bug ? [Ouvrir un problème](../../issues/new/choose) (ne pas y inclure de détails personnels). Un problème de sécurité ? Voir [SECURITY.md](.github/SECURITY.md).
+- Vous avez trouvé un bug ? [Ouvrir un problème](../../issues/new/choose) (ne pas y inclure de détails personnels). Un problème de sécurité ? Voir [SECURITY.md](.github/SECURITY.md). Dans l'app : **Paramètres → Proposer une idée ou signaler un bug** (ouvre cette page ; l'app elle-même n'envoie rien).
 
 ## Ce qui a changé
 

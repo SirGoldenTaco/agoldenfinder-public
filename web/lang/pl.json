@@ -150,7 +150,6 @@
  "Find its biggest copy": "Znajdź jego największą kopię",
  "Not now": "Nie teraz",
  "AI/Internet": "AI/Internet",
- "Set up in this app. AI: who answers ✨ AI's guess; Off hides it and nothing is ever sent to an AI. Internet: off (it asks first and lists what stops), nothing in this app goes online by itself.": "Skonfigurowane w tej aplikacji. AI: kto odpowiada ✨ Przewidywanie AI; Wyłączone ukrywa je i nic nigdy nie jest wysyłane do AI. Internet: wyłączone (najpierw pyta i wymienia, co blokuje), nic w tej aplikacji nie trafia do internetu automatycznie.",
  "✨ AI's guess": "✨ Przewidywanie AI",
  "The AI picked above looks at your picture, says what it is and where it comes from, and its words are searched on Bing Images too: that often finds the original. A small copy of your picture is sent with the request.": "Wybrana powyżej AI analizuje Twój obraz, mówi, czym jest i skąd pochodzi, a jej słowa są również wyszukiwane w Bing Images: to często pozwala znaleźć oryginał. Mała kopia Twojego obrazu jest wysyłana wraz z żądaniem.",
  "Text": "Tekst",
@@ -285,5 +284,7 @@
  "Downloading the copies and the pages they sit on, to compare them with yours": "Pobieranie kopii i Stron, na których się znajdują, aby porównać je z Twoim",
  "A picture given as a link": "Obraz podany jako połączenie",
  "Looking for a bigger copy from the Library": "Szukanie większej kopii z Biblioteki",
- "Into Documents/aGoldenFinder.": "Do Dokumenty/aGoldenFinder."
+ "Into Documents/aGoldenFinder.": "Do Dokumenty/aGoldenFinder.",
+ "Choose it, paste it, or paste a link to it or to its post.": "Wybierz go, wklej go albo wklej link do niego lub do jego wpisu.",
+ "Tap a picture to see where it comes from and what you can do with it.": "Dotknij obrazu, aby zobaczyć, skąd pochodzi i co możesz z nim zrobić."
 }

@@ -1,5 +1,7 @@
-<!-- source-sha256: fa03c29ee3bd98b288bc841f3045b6e301fe739e130e0f1c3475cfc0e3a84723 -->
+<!-- source-sha256: 4cd035b524799c4bc7bc8850a3f9ac08f5374ed52092bd68cc030ec2794b3a93 -->
 > Questa pagina è stata tradotta automaticamente e può contenere errori. La pagina in inglese è il riferimento: [README.md](README.md).
+
+<p align="center"><img src="docs/screenshots/banner.png" alt="aGoldenFinder" width="100%"></p>
 
 # aGoldenFinder
 
@@ -59,7 +61,7 @@ Per cercare, due cose devono essere attivate: **Impostazioni → AI/Internet →
 - **Risposte oneste:** se un motore rifiuta la ricerca, chiede un controllo anti-robot o non è raggiungibile, l'app lo dice (ad esempio *"TinEye ha rifiutato la ricerca (errore 405)"*), mai "niente trovato".
 - **Cronologia (opzionale, disattivato):** *Mantieni una cronologia delle mie ricerche*: le ultime 25 immagini che hai cercato, con la copia più grande trovata, solo su questo dispositivo. Disattivato: nulla viene mantenuto dopo una ricerca. Disattivarla chiede se eliminare ciò che è già stato mantenuto.
 - **Aggiornamenti:** *Controlla gli aggiornamenti* (il pulsante in alto) apre una schermata con ogni passaggio; ciò che sta succedendo ora resta in alto. Un download di aggiornamento interrotto, che non è un programma, o che non sta su un disco pieno viene rifiutato e dice perché. *Controlla gli aggiornamenti all'apertura dell'app* e *Installa subito quando premo Controlla gli aggiornamenti* (Impostazioni → Aggiornamenti) sono opzionali (disattivati).
-- **Il tuo aspetto:** temi Light, Dark e AMOLED, dimensione del testo, opzioni della tray e *Avvia con Windows* (Linux: *Avvia quando accedo*), tutti disattivati. Su Linux l'icona della tray richiede il supporto AppIndicator (su GNOME, un'estensione). Le schede (Trova, Libreria, Cronologia) si trovano nella riga superiore accanto al nome, Impostazioni a destra. La dimensione del testo è lo zoom reale della finestra: al 150% o 200% la riga superiore resta una riga (le cose dell'app si accorciano prima, poi Controlla gli aggiornamenti e Impostazioni diventano icone), e i pop-up e i messaggi restano dentro la finestra.
+- **Il tuo aspetto:** temi Light, Dark e AMOLED, dimensione del testo, movimento, opzioni della tray e *Avvia con Windows* (Linux: *Avvia quando accedo*), tutti disattivati. Su Linux l'icona della tray richiede il supporto AppIndicator (su GNOME, un'estensione). Le schede (Trova, Libreria, Cronologia) si trovano nella riga superiore accanto al nome, Impostazioni a destra. La dimensione del testo è lo zoom reale della finestra: al 150% o 200% la riga superiore resta una riga (le cose dell'app si accorciano prima, poi Controlla gli aggiornamenti e Impostazioni diventano icone), e i pop-up e i messaggi restano dentro la finestra.
 - **Schermi touch:** scorri a sinistra o a destra per cambiare scheda.
 
 **Tutto parte spento.** Ogni motore di ricerca e ogni interruttore in Impostazioni è spento la prima volta che lo apri, **Internet** (Impostazioni → AI/Internet) è spento e **Chi risponde ✨** è su **Spento**, e l'app non va online finché non attivi Internet e non avvii una ricerca, oppure non premi *Verifica aggiornamenti*. Il tema segue l'impostazione chiaro / scuro del tuo dispositivo finché non ne scegli uno.
@@ -205,7 +207,7 @@ disattivalo prima (oppure elimina il suo file in `~/.config/autostart`).
 - Windows 10 / 11 (64-bit) e Linux (64-bit). Nessuna versione per Android al momento.
 - I motori di ricerca hanno i propri termini di utilizzo; l'app apre le loro normali pagine web, nello stesso modo in cui lo faresti tu. Le loro pagine possono cambiare, il che può impedire il funzionamento di uno di essi fino all'aggiornamento dell'app; l'app lo comunica quindi.
 - Un progetto hobbistico, fornito così com'è, senza garanzia.
-- Hai trovato un bug? [Apri un issue](../../issues/new/choose) (non inserire dettagli personali). Un problema di sicurezza? Vedi [SECURITY.md](.github/SECURITY.md).
+- Hai trovato un bug? [Apri un issue](../../issues/new/choose) (non inserire dettagli personali). Un problema di sicurezza? Vedi [SECURITY.md](.github/SECURITY.md). Nell'app: **Impostazioni → Suggerisci un'idea o segnala un bug** (apre questa pagina; l'app non invia nulla).
 
 ## Cosa è cambiato
 
